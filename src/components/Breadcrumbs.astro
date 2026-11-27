@@ -1,0 +1,46 @@
+---
+import type { Locale } from '~/i18n/config';
+import { t } from '~/i18n/utils';
+
+interface Props {
+  locale: Locale;
+  /** Le dernier élément est la page courante (sans lien). */
+  items: { name: string; path: string }[];
+}
+
+const { locale, items } = Astro.props;
+---
+
+<nav class="crumbs" aria-label={t(locale, 'nav.breadcrumb')}>
+  <ol>
+    {
+      items.map((item, i) => (
+        <li>
+          {i < items.length - 1 ? <a href={item.path}>{item.name}</a> : <span aria-current="page">{item.name}</span>}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  li + li::before {
+    content: '/';
+    margin-inline: var(--space-2);
+    color: var(--color-border-strong);
+  }
+
+  a {
+    color: var(--color-text-muted);
+  }
+</style>

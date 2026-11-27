@@ -1,0 +1,74 @@
+---
+/**
+ * Zone de résultat d'un outil : aperçu + actions (télécharger, copier…).
+ * Tant que [data-result] n'a pas la classe `has-result`, le message d'attente s'affiche
+ * et les actions restent masquées. L'outil bascule la classe lui-même.
+ */
+import type { Locale } from '~/i18n/config';
+import { t } from '~/i18n/utils';
+
+interface Props {
+  locale: Locale;
+  /** Titre de la zone (lu par les lecteurs d'écran, masqué visuellement si `hideTitle`). */
+  title: string;
+  hideTitle?: boolean;
+  emptyText?: string;
+  id?: string;
+}
+
+const { locale, title, hideTitle = true, emptyText = t(locale, 'result.empty'), id } = Astro.props;
+---
+
+<section class="result" data-result id={id} aria-label={hideTitle ? title : undefined}>
+  {!hideTitle && <h2 class="result__title">{title}</h2>}
+  <div class="result__body">
+    <p class="result__empty">{emptyText}</p>
+    <div class="result__content"><slot /></div>
+  </div>
+  {
+    Astro.slots.has('actions') && (
+      <div class="result__actions">
+        <slot name="actions" />
+      </div>
+    )
+  }
+</section>
+
+<style>
+  .result {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+
+  .result__title {
+    font-size: var(--font-size-lg);
+  }
+
+  .result__body {
+    display: grid;
+    place-items: center;
+    min-height: 10rem;
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface-sunken);
+  }
+
+  .result__empty {
+    color: var(--color-text-muted);
+    text-align: center;
+  }
+
+  .result:not(.has-result) .result__content,
+  .result.has-result .result__empty,
+  .result:not(.has-result) .result__actions {
+    display: none;
+  }
+
+  .result__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+</style>

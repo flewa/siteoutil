@@ -1,0 +1,158 @@
+/*
+ * Design tokens — 3 niveaux :
+ *   1. référence (--ref-*) : valeurs brutes, jamais utilisées dans les composants ;
+ *   2. sémantique (--color-*, --space-*, --font-*) : ce que les composants utilisent ;
+ *   3. composant (--keycap-*, --panel-*) : quand un composant a besoin de ses propres réglages.
+ * Le thème sombre ne redéfinit que le niveau sémantique.
+ */
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('/fonts/bricolage-latin-wght.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('/fonts/bricolage-latin-ext-wght.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  /* ---- 1. Référence ---- */
+  --ref-slate-50: #f2f4f7;
+  --ref-slate-100: #e6e9ef;
+  --ref-slate-200: #d3d8e1;
+  --ref-slate-500: #4b5263;
+  --ref-slate-700: #2b3140;
+  --ref-slate-800: #1b1f29;
+  --ref-slate-900: #12151c;
+  --ref-slate-200-dark: #a6adbb;
+  --ref-white: #ffffff;
+  --ref-ink: #161a23;
+  --ref-paper-dark: #10131a;
+  --ref-surface-dark: #181c25;
+
+  --ref-cobalt-500: #2a47d4;
+  --ref-cobalt-700: #1c2f94;
+  --ref-cobalt-300: #8fa3ff;
+  --ref-ember-600: #c43d12;
+  --ref-ember-800: #842808;
+  --ref-teal-700: #0b7568;
+  --ref-teal-900: #064d44;
+  --ref-violet-600: #6b3fd0;
+  --ref-violet-800: #47288f;
+  --ref-magenta-600: #a2337a;
+  --ref-magenta-800: #6c2051;
+  --ref-green-700: #2f7d32;
+  --ref-green-900: #1d531f;
+  --ref-red-700: #b42318;
+  --ref-red-300: #ff8a80;
+  --ref-green-300: #7fd88a;
+
+  /* ---- 2. Sémantique (thème clair) ---- */
+  --color-bg: var(--ref-slate-50);
+  --color-surface: var(--ref-white);
+  --color-surface-sunken: var(--ref-slate-100);
+  --color-text: var(--ref-ink);
+  --color-text-muted: var(--ref-slate-500);
+  --color-border: var(--ref-slate-200);
+  --color-border-strong: var(--ref-slate-500);
+  --color-action: var(--ref-cobalt-500);
+  --color-action-edge: var(--ref-cobalt-700);
+  --color-on-action: var(--ref-white);
+  --color-link: var(--ref-cobalt-500);
+  --color-focus: var(--ref-cobalt-500);
+  --color-error: var(--ref-red-700);
+  --color-success: var(--ref-green-700);
+
+  /* Couleurs de catégorie : fond de touche + bord inférieur. Texte blanc ≥ 4.5:1 sur chaque fond. */
+  --cat-hardware: var(--ref-cobalt-500);
+  --cat-hardware-edge: var(--ref-cobalt-700);
+  --cat-gaming: var(--ref-ember-600);
+  --cat-gaming-edge: var(--ref-ember-800);
+  --cat-generators: var(--ref-teal-700);
+  --cat-generators-edge: var(--ref-teal-900);
+  --cat-text: var(--ref-violet-600);
+  --cat-text-edge: var(--ref-violet-800);
+  --cat-images: var(--ref-magenta-600);
+  --cat-images-edge: var(--ref-magenta-800);
+  --cat-games: var(--ref-green-700);
+  --cat-games-edge: var(--ref-green-900);
+
+  /* Typographie */
+  --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-body: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.5625rem;
+  --font-size-h1: clamp(1.625rem, 1.2rem + 2vw, 2.5rem);
+  --line-height-body: 1.6;
+  --line-height-tight: 1.15;
+  --measure: 68ch;
+
+  /* Espacements (base 4 px) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Rayons : la hiérarchie se lit aussi par l'arrondi */
+  --radius-control: 8px;
+  --radius-keycap: 10px;
+  --radius-panel: 16px;
+
+  /* Largeurs */
+  --width-page: 72rem;
+  --width-tool: 60rem;
+
+  /* Mouvement */
+  --duration-fast: 90ms;
+  --duration-base: 180ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
+
+  /* ---- 3. Composant ---- */
+  --keycap-edge-size: 4px;
+  --panel-padding: clamp(var(--space-3), 3vw, var(--space-6));
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: var(--ref-paper-dark);
+    --color-surface: var(--ref-surface-dark);
+    --color-surface-sunken: var(--ref-slate-900);
+    --color-text: var(--ref-slate-100);
+    --color-text-muted: var(--ref-slate-200-dark);
+    --color-border: var(--ref-slate-700);
+    --color-border-strong: var(--ref-slate-200-dark);
+    --color-action: var(--ref-cobalt-300);
+    --color-action-edge: var(--ref-cobalt-500);
+    --color-on-action: var(--ref-slate-900);
+    --color-link: var(--ref-cobalt-300);
+    --color-focus: var(--ref-cobalt-300);
+    --color-error: var(--ref-red-300);
+    --color-success: var(--ref-green-300);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}

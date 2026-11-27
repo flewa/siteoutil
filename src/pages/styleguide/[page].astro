@@ -1,0 +1,104 @@
+---
+/**
+ * Vitrine des composants communs — uniquement en développement (aucune page générée au build).
+ * http://localhost:4321/styleguide/components/
+ */
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import ToolShell from '~/components/ToolShell.astro';
+import FileDrop from '~/components/FileDrop.astro';
+import ResultPanel from '~/components/ResultPanel.astro';
+import Faq from '~/components/Faq.astro';
+import RelatedTools from '~/components/RelatedTools.astro';
+import Keycap from '~/components/Keycap.astro';
+import Icon from '~/components/Icon.astro';
+import { homeAlternates } from '~/i18n/utils';
+import { CATEGORIES, getTool } from '~/tools/registry';
+
+export function getStaticPaths() {
+  return import.meta.env.DEV ? [{ params: { page: 'components' } }] : [];
+}
+
+const locale = 'en';
+---
+
+<BaseLayout locale={locale} title="Styleguide" description="Shared components." alternates={homeAlternates()} noindex>
+  <div class="container sg">
+    <h1>Components</h1>
+
+    <h2>Keycaps</h2>
+    <div class="row">
+      {CATEGORIES.map((c) => <Keycap icon="keyboard" category={c.id} size="lg" />)}
+    </div>
+
+    <h2>Buttons</h2>
+    <div class="row">
+      <button class="btn btn--primary" type="button"><Icon name="download" />Download PNG</button>
+      <button class="btn" type="button"><Icon name="copy" />Copy</button>
+      <button class="btn btn--quiet" type="button">Reset</button>
+      <button class="btn btn--primary" type="button" disabled>Disabled</button>
+    </div>
+
+    <h2>Field</h2>
+    <div class="field" style="max-width: 28rem">
+      <label class="field__label" for="sg-url">Link</label>
+      <input class="input" id="sg-url" type="url" placeholder="https://" aria-describedby="sg-url-hint sg-url-err" aria-invalid="true" />
+      <p class="field__hint" id="sg-url-hint">Paste the address the QR code should open.</p>
+      <p class="field__error" id="sg-url-err">Enter a full address that starts with https://</p>
+    </div>
+
+    <h2>Tool shell: file drop + result</h2>
+    <ToolShell locale={locale} label="Demo tool">
+      <div class="split">
+        <FileDrop locale={locale} id="sg-file" accept=".heic,.heif,image/webp,image/avif" formatsLabel="HEIC, WebP, AVIF" multiple />
+        <ResultPanel locale={locale} title="Converted images">
+          <p>Result content</p>
+          <button slot="actions" class="btn btn--primary" type="button"><Icon name="download" />Download</button>
+        </ResultPanel>
+      </div>
+    </ToolShell>
+
+    <Faq
+      locale={locale}
+      items={[
+        { question: 'Do QR codes expire?', answer: 'No. The code holds your data directly, so it keeps working forever.' },
+        { question: 'Is anything uploaded?', answer: 'No. Everything is generated in your browser.' },
+      ]}
+    />
+
+    <RelatedTools locale={locale} tool={getTool('qr-code-generator')} />
+  </div>
+</BaseLayout>
+
+<script>
+  document.querySelector('[data-filedrop]')?.addEventListener('filedrop', (e) => {
+    const { files } = (e as CustomEvent<{ files: File[] }>).detail;
+    const result = document.querySelector('[data-result]')!;
+    result.classList.add('has-result');
+    result.querySelector('.result__content')!.textContent = files.map((f) => f.name).join(', ');
+  });
+</script>
+
+<style>
+  .sg {
+    display: grid;
+    gap: var(--space-6);
+    padding-top: var(--space-8);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .split {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  @media (min-width: 48rem) {
+    .split {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

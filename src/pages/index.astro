@@ -1,0 +1,7 @@
+---
+// Repli si l'hébergeur ignore public/_redirects (qui fait une vraie 301 vers /en/).
+import { DEFAULT_LOCALE } from '~/i18n/config';
+import { homePath } from '~/i18n/utils';
+
+return Astro.redirect(homePath(DEFAULT_LOCALE), 301);
+---

@@ -1,0 +1,30 @@
+---
+import { getEntry } from 'astro:content';
+import { LOCALES, type Locale } from '~/i18n/config';
+import ToolLayout from '~/layouts/ToolLayout.astro';
+import { TOOL_COMPONENTS } from '~/tools/components';
+import { getLiveTools, type Tool } from '~/tools/registry';
+
+export function getStaticPaths() {
+  return getLiveTools().flatMap((tool) =>
+    LOCALES.map((lang) => ({ params: { lang, slug: tool.slug[lang] }, props: { tool } })),
+  );
+}
+
+interface Props {
+  tool: Tool;
+}
+
+const { tool } = Astro.props;
+const locale = Astro.params.lang as Locale;
+
+const entry = await getEntry('tools', `${locale}/${tool.id}`);
+if (!entry) throw new Error(`Texte manquant : src/content/tools/${locale}/${tool.id}.md`);
+
+const ToolUi = TOOL_COMPONENTS[tool.id];
+if (!ToolUi) throw new Error(`Composant manquant pour l'outil ${tool.id} (src/tools/components.ts)`);
+---
+
+<ToolLayout locale={locale} tool={tool} entry={entry}>
+  <ToolUi locale={locale} />
+</ToolLayout>

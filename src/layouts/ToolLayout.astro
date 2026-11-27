@@ -1,0 +1,90 @@
+---
+/**
+ * Modèle commun à toutes les pages d'outil :
+ * fil d'Ariane → H1 + intro → outil (slot, dans le premier écran) → explication → FAQ → outils proches.
+ */
+import { render, type CollectionEntry } from 'astro:content';
+import type { Locale } from '~/i18n/config';
+import { homePath, t, toolAlternates, toolPath } from '~/i18n/utils';
+import { breadcrumbLd, faqLd, graph, toolLd, websiteLd } from '~/lib/seo/jsonld';
+import type { Tool } from '~/tools/registry';
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '~/components/Breadcrumbs.astro';
+import Faq from '~/components/Faq.astro';
+import RelatedTools from '~/components/RelatedTools.astro';
+
+interface Props {
+  locale: Locale;
+  tool: Tool;
+  entry: CollectionEntry<'tools'>;
+}
+
+const { locale, tool, entry } = Astro.props;
+const { Content } = await render(entry);
+const data = entry.data;
+const path = toolPath(locale, tool);
+
+const crumbs = [
+  { name: t(locale, 'nav.home'), path: homePath(locale) },
+  { name: tool.name[locale], path },
+];
+
+const jsonLd = graph(
+  websiteLd(locale, homePath(locale), t(locale, 'home.description')),
+  toolLd({ tool, locale, path, name: tool.name[locale], description: data.description, featureList: data.features }),
+  breadcrumbLd(crumbs),
+  ...(data.faq.length ? [faqLd(data.faq)] : []),
+);
+---
+
+<BaseLayout
+  locale={locale}
+  title={data.title}
+  description={data.description}
+  alternates={toolAlternates(tool)}
+  jsonLd={jsonLd}
+  skipTo="tool"
+  skipLabel={t(locale, 'nav.skip')}
+>
+  <div class="container tool-page">
+    <Breadcrumbs locale={locale} items={crumbs} />
+    <div class="tool-head">
+      <h1>{data.h1}</h1>
+      <p class="tool-intro">{data.intro}</p>
+    </div>
+
+    <slot />
+
+    <div class="tool-content">
+      <article class="prose">
+        <h2>{t(locale, 'tool.howto')}</h2>
+        <Content />
+      </article>
+      <Faq locale={locale} items={data.faq} />
+      <RelatedTools locale={locale} tool={tool} />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .tool-page {
+    padding-top: var(--space-3);
+  }
+
+  .tool-head {
+    display: grid;
+    gap: var(--space-2);
+    max-width: var(--measure);
+    margin-block: var(--space-2) var(--space-4);
+  }
+
+  .tool-intro {
+    color: var(--color-text-muted);
+  }
+
+  .tool-content {
+    display: grid;
+    gap: var(--space-12);
+    margin-top: var(--space-12);
+  }
+</style>

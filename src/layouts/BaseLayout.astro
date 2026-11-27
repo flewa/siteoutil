@@ -1,0 +1,92 @@
+---
+import '~/styles/global.css';
+import { SITE_NAME } from '~/site.config';
+import { DEFAULT_LOCALE, LOCALES, OG_LOCALES, type Locale } from '~/i18n/config';
+import { t, type Alternates } from '~/i18n/utils';
+import { absoluteUrl, type JsonLd as JsonLdData } from '~/lib/seo/jsonld';
+import Header from '~/components/Header.astro';
+import Footer from '~/components/Footer.astro';
+import JsonLd from '~/components/JsonLd.astro';
+import LangSuggest from '~/components/LangSuggest.astro';
+
+interface Props {
+  locale: Locale;
+  /** Titre complet de la page (balise <title>), nom du site compris. */
+  title: string;
+  description: string;
+  alternates: Alternates;
+  jsonLd?: JsonLdData;
+  isHome?: boolean;
+  /** id de l'élément vers lequel pointe le lien d'évitement. */
+  skipTo?: string;
+  skipLabel?: string;
+  noindex?: boolean;
+}
+
+const { locale, title, description, alternates, jsonLd, isHome = false, skipTo = 'main', skipLabel, noindex = false } =
+  Astro.props;
+
+const canonical = absoluteUrl(alternates[locale]);
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    {LOCALES.map((l) => <link rel="alternate" hreflang={l} href={absoluteUrl(alternates[l])} />)}
+    <link rel="alternate" hreflang="x-default" href={absoluteUrl(alternates[DEFAULT_LOCALE])} />
+
+    <link rel="preload" href="/fonts/bricolage-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#10131a" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={OG_LOCALES[locale]} />
+    {LOCALES.filter((l) => l !== locale).map((l) => <meta property="og:locale:alternate" content={OG_LOCALES[l]} />)}
+    <meta name="twitter:card" content="summary" />
+
+    {jsonLd && <JsonLd data={jsonLd} />}
+  </head>
+  <body>
+    <a class="skip-link" href={`#${skipTo}`}>{skipLabel ?? t(locale, 'nav.skipMain')}</a>
+    <Header locale={locale} alternates={alternates} isHome={isHome} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+    <div id="announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+    <LangSuggest locale={locale} alternates={alternates} />
+  </body>
+</html>
+
+<style>
+  .skip-link {
+    position: absolute;
+    left: var(--space-4);
+    top: -10rem;
+    z-index: 20;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-control);
+    background: var(--color-action);
+    color: var(--color-on-action);
+    font-weight: 600;
+  }
+
+  .skip-link:focus {
+    top: var(--space-2);
+  }
+
+  main:focus {
+    outline: none;
+  }
+</style>

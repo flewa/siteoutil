@@ -1,0 +1,31 @@
+---
+import { DEFAULT_LOCALE } from '~/i18n/config';
+import { homeAlternates, homePath, t } from '~/i18n/utils';
+import { SITE_NAME } from '~/site.config';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+
+// Page unique servie par l'hébergeur pour toutes les adresses inconnues : on l'écrit dans les deux langues.
+const locale = DEFAULT_LOCALE;
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${t('en', '404.title')} | ${SITE_NAME}`}
+  description={t('en', '404.text')}
+  alternates={homeAlternates()}
+  noindex
+>
+  <div class="container notfound">
+    <h1>{t('en', '404.title')}</h1>
+    <p>{t('en', '404.text')} <a href={homePath('en')}>{t('en', '404.back')}</a></p>
+    <p lang="fr">{t('fr', '404.text')} <a href={homePath('fr')} hreflang="fr">{t('fr', '404.back')}</a></p>
+  </div>
+</BaseLayout>
+
+<style>
+  .notfound {
+    display: grid;
+    gap: var(--space-4);
+    padding-top: var(--space-12);
+  }
+</style>

@@ -1,0 +1,111 @@
+---
+import { SITE_NAME } from '~/site.config';
+import { LOCALES, type Locale } from '~/i18n/config';
+import { homeAlternates, homePath, t, toolPath } from '~/i18n/utils';
+import { graph, itemListLd, websiteLd } from '~/lib/seo/jsonld';
+import { CATEGORIES, TOOLS, getLiveTools } from '~/tools/registry';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import ToolCard from '~/components/ToolCard.astro';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const locale = Astro.params.lang as Locale;
+const description = t(locale, 'home.description');
+
+const jsonLd = graph(
+  websiteLd(locale, homePath(locale), description),
+  itemListLd(getLiveTools().map((tool) => ({ name: tool.name[locale], path: toolPath(locale, tool) }))),
+);
+
+// Outils en ligne d'abord dans chaque catégorie.
+const groups = CATEGORIES.map((category) => ({
+  category,
+  tools: TOOLS.filter((tool) => tool.category === category.id).sort(
+    (a, b) => Number(b.status === 'live') - Number(a.status === 'live'),
+  ),
+}));
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${t(locale, 'home.title')} | ${SITE_NAME}`}
+  description={description}
+  alternates={homeAlternates()}
+  jsonLd={jsonLd}
+  isHome
+>
+  <div class="container home">
+    <div class="home__head">
+      <h1>{t(locale, 'home.h1')}</h1>
+      <p class="home__intro">{t(locale, 'home.intro')}</p>
+    </div>
+
+    <div class="home__groups">
+      {
+        groups.map(({ category, tools }) => (
+          <section class="group" aria-labelledby={`cat-${category.id}`}>
+            <h2 id={`cat-${category.id}`} style={`--cat: var(--cat-${category.id})`}>
+              {category.name[locale]}
+            </h2>
+            <ul>
+              {tools.map((tool) => (
+                <li>
+                  <ToolCard locale={locale} tool={tool} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .home {
+    padding-top: var(--space-8);
+  }
+
+  .home__head {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 44rem;
+  }
+
+  .home__head h1 {
+    font-size: clamp(2rem, 1.3rem + 3.2vw, 3.5rem);
+    line-height: 1.05;
+  }
+
+  .home__intro {
+    font-size: var(--font-size-lg);
+    color: var(--color-text-muted);
+    max-width: 38rem;
+  }
+
+  .home__groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+    gap: var(--space-8) var(--space-6);
+    margin-top: var(--space-12);
+  }
+
+  .group h2 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-bottom: var(--space-2);
+    border-bottom: 3px solid var(--cat);
+    font-size: var(--font-size-lg);
+  }
+
+  .group ul {
+    display: grid;
+    gap: var(--space-1);
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

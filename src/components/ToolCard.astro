@@ -1,0 +1,102 @@
+---
+/** Une ligne « touche + nom + résumé ». Lien si l'outil est en ligne, sinon marqué « bientôt ». */
+import type { Locale } from '~/i18n/config';
+import { t, toolPath } from '~/i18n/utils';
+import type { Tool } from '~/tools/registry';
+import Keycap from './Keycap.astro';
+
+interface Props {
+  locale: Locale;
+  tool: Tool;
+}
+
+const { locale, tool } = Astro.props;
+const live = tool.status === 'live';
+---
+
+{
+  live ? (
+    <a class="tool-card" href={toolPath(locale, tool)}>
+      <Keycap icon={tool.icon} category={tool.category} />
+      <span class="tool-card__text">
+        <span class="tool-card__name">{tool.name[locale]}</span>
+        <span class="tool-card__summary">{tool.summary[locale]}</span>
+      </span>
+    </a>
+  ) : (
+    <div class="tool-card is-planned">
+      <Keycap icon={tool.icon} category={tool.category} />
+      <span class="tool-card__text">
+        <span class="tool-card__name">
+          {tool.name[locale]} <span class="tool-card__soon">{t(locale, 'home.soon')}</span>
+        </span>
+        <span class="tool-card__summary">{tool.summary[locale]}</span>
+      </span>
+    </div>
+  )
+}
+
+<style>
+  .tool-card {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    height: 100%;
+    padding: var(--space-3);
+    border-radius: var(--radius-panel);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  a.tool-card:hover {
+    background: var(--color-surface);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+  }
+
+  a.tool-card:hover .tool-card__name {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.18em;
+  }
+
+  /* La touche s'enfonce quand on clique : rappel du motif clavier. */
+  a.tool-card:active :global(.keycap) {
+    transform: translateY(3px);
+    border-bottom-width: 1px;
+  }
+
+  .tool-card__text {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .tool-card__name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.1rem;
+    line-height: 1.25;
+  }
+
+  .tool-card__summary {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+  }
+
+  .is-planned :global(.keycap) {
+    filter: grayscale(1);
+    opacity: 0.55;
+  }
+
+  .tool-card__soon {
+    display: inline-block;
+    margin-left: var(--space-1);
+    padding: 0 var(--space-2);
+    border: 1px solid var(--color-border-strong);
+    border-radius: 999px;
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    vertical-align: 0.15em;
+  }
+</style>

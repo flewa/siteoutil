@@ -1,0 +1,60 @@
+---
+/**
+ * Cadre de l'outil, juste sous le H1. Doit tenir dans le premier écran, y compris sur mobile :
+ * pas de marge haute superflue, et le contenu de l'outil décide de sa propre hauteur.
+ */
+import type { Locale } from '~/i18n/config';
+import { t } from '~/i18n/utils';
+import Icon from './Icon.astro';
+
+interface Props {
+  locale: Locale;
+  /** Nom accessible de la zone (le nom de l'outil). */
+  label: string;
+  /** Afficher la mention « tout se passe dans votre navigateur ». */
+  privacyNote?: boolean;
+}
+
+const { locale, label, privacyNote = true } = Astro.props;
+---
+
+<section class="tool-shell" id="tool" aria-label={label} tabindex="-1">
+  <slot />
+</section>
+{
+  privacyNote && (
+    <p class="tool-privacy">
+      <Icon name="shield-check" />
+      {t(locale, 'tool.privacy')}
+    </p>
+  )
+}
+
+<style>
+  .tool-shell {
+    max-width: var(--width-tool);
+    padding: var(--panel-padding);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+  }
+
+  .tool-shell:focus {
+    outline: none;
+  }
+
+  .tool-privacy {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .tool-privacy :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+  }
+</style>

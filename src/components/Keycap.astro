@@ -1,0 +1,45 @@
+---
+/**
+ * Pictogramme d'outil en forme de touche de clavier, coloré selon la catégorie.
+ * Décoratif : le nom de l'outil est toujours écrit à côté.
+ */
+import Icon from './Icon.astro';
+import type { CategoryId } from '~/tools/registry';
+
+interface Props {
+  icon: string;
+  category: CategoryId;
+  size?: 'md' | 'lg';
+}
+
+const { icon, category, size = 'md' } = Astro.props;
+---
+
+<span class:list={['keycap', `keycap--${size}`]} style={`--keycap-bg: var(--cat-${category}); --keycap-edge: var(--cat-${category}-edge);`}>
+  <Icon name={icon} />
+</span>
+
+<style>
+  .keycap {
+    --keycap-size: 2.75rem;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: var(--keycap-size);
+    height: var(--keycap-size);
+    border-radius: var(--radius-keycap);
+    background: var(--keycap-bg);
+    color: #fff;
+    border-bottom: var(--keycap-edge-size) solid var(--keycap-edge);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22);
+  }
+
+  .keycap--lg {
+    --keycap-size: 3.5rem;
+  }
+
+  .keycap :global(svg) {
+    width: 50%;
+    height: 50%;
+  }
+</style>

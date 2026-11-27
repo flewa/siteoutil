@@ -1,0 +1,66 @@
+---
+import { LOCALES, LOCALE_NAMES, type Locale } from '~/i18n/config';
+import { t, type Alternates } from '~/i18n/utils';
+
+interface Props {
+  locale: Locale;
+  alternates: Alternates;
+}
+
+const { locale, alternates } = Astro.props;
+---
+
+<nav class="lang" aria-label={t(locale, 'nav.language')}>
+  <ul>
+    {
+      LOCALES.map((l) => (
+        <li>
+          <a
+            href={alternates[l]}
+            hreflang={l}
+            lang={l}
+            aria-current={l === locale ? 'page' : undefined}
+            title={LOCALE_NAMES[l]}
+          >
+            <span aria-hidden="true">{l.toUpperCase()}</span>
+            <span class="visually-hidden">{LOCALE_NAMES[l]}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  ul {
+    display: flex;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: inline-grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: var(--space-2);
+    border-radius: var(--radius-control);
+    color: var(--color-text-muted);
+    font-weight: 600;
+    font-size: var(--font-size-sm);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--color-text);
+    background: var(--color-surface-sunken);
+  }
+
+  a[aria-current='page'] {
+    color: var(--color-text);
+    box-shadow: inset 0 -2px 0 var(--color-action);
+    border-radius: var(--radius-control) var(--radius-control) 0 0;
+  }
+</style>

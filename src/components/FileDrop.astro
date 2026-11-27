@@ -1,0 +1,169 @@
+---
+/**
+ * Zone de dépôt de fichier.
+ * - Clavier / lecteur d'écran : un vrai <input type="file"> avec son libellé.
+ * - Souris / doigt : clic n'importe où dans la zone, ou glisser-déposer.
+ * Émet l'événement `filedrop` (detail: { files: File[] }) sur l'élément [data-filedrop]
+ * avec uniquement les fichiers acceptés.
+ */
+import type { Locale } from '~/i18n/config';
+import { t } from '~/i18n/utils';
+import Icon from './Icon.astro';
+
+interface Props {
+  locale: Locale;
+  id: string;
+  /** Valeur de l'attribut accept, ex. « .heic,.heif,image/webp ». */
+  accept: string;
+  /** Formats lisibles par un humain, ex. « HEIC, WebP, AVIF ». */
+  formatsLabel: string;
+  multiple?: boolean;
+}
+
+const { locale, id, accept, formatsLabel, multiple = false } = Astro.props;
+const hintId = `${id}-hint`;
+const errorId = `${id}-error`;
+---
+
+<div
+  class="filedrop"
+  data-filedrop
+  data-accept={accept}
+  data-msg-wrong-type={t(locale, 'file.wrongType', { types: formatsLabel })}
+  data-msg-some-skipped={t(locale, 'file.someSkipped', { types: formatsLabel })}
+>
+  <input
+    class="filedrop__input visually-hidden"
+    type="file"
+    id={id}
+    accept={accept}
+    multiple={multiple}
+    aria-describedby={`${hintId} ${errorId}`}
+  />
+  <label class="filedrop__zone" for={id}>
+    <Icon name="upload" class="filedrop__icon" />
+    <span class="filedrop__cta btn btn--primary">{t(locale, multiple ? 'file.chooseMany' : 'file.choose')}</span>
+    <span class="filedrop__or" data-filedrop-idle>{t(locale, multiple ? 'file.orDropMany' : 'file.orDrop')}</span>
+    <span class="filedrop__or" data-filedrop-active hidden>{t(locale, 'file.dropNow')}</span>
+    <span class="filedrop__hint" id={hintId}>{formatsLabel}</span>
+  </label>
+  <p class="filedrop__error" id={errorId} data-filedrop-error role="alert"></p>
+</div>
+
+<script>
+  import { matchesAccept } from '~/lib/client/files';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-filedrop]')) {
+    const input = root.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const error = root.querySelector<HTMLElement>('[data-filedrop-error]')!;
+    const idle = root.querySelector<HTMLElement>('[data-filedrop-idle]')!;
+    const active = root.querySelector<HTMLElement>('[data-filedrop-active]')!;
+    const accept = root.dataset.accept ?? '';
+    let depth = 0;
+
+    const setDragging = (on: boolean) => {
+      root.classList.toggle('is-dragging', on);
+      idle.hidden = on;
+      active.hidden = !on;
+    };
+
+    const handle = (list: FileList | null) => {
+      const all = Array.from(list ?? []);
+      if (all.length === 0) return;
+      const files = all.filter((f) => matchesAccept(f, accept));
+      const kept = input.multiple ? files : files.slice(0, 1);
+      error.textContent =
+        kept.length === 0
+          ? (root.dataset.msgWrongType ?? '')
+          : files.length < all.length
+            ? (root.dataset.msgSomeSkipped ?? '')
+            : '';
+      if (kept.length > 0) root.dispatchEvent(new CustomEvent('filedrop', { detail: { files: kept }, bubbles: true }));
+    };
+
+    input.addEventListener('change', () => {
+      handle(input.files);
+      input.value = ''; // permet de rouvrir le même fichier
+    });
+
+    root.addEventListener('dragenter', (e) => {
+      e.preventDefault();
+      depth++;
+      setDragging(true);
+    });
+    root.addEventListener('dragover', (e) => e.preventDefault());
+    root.addEventListener('dragleave', () => {
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) setDragging(false);
+    });
+    root.addEventListener('drop', (e) => {
+      e.preventDefault();
+      depth = 0;
+      setDragging(false);
+      handle(e.dataTransfer?.files ?? null);
+    });
+  }
+</script>
+
+<style>
+  .filedrop__zone {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    padding: var(--space-6) var(--space-4);
+    border: 2px dashed var(--color-border-strong);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface-sunken);
+    text-align: center;
+    cursor: pointer;
+    transition: background var(--duration-base) var(--ease-out);
+  }
+
+  .filedrop__input:focus-visible + .filedrop__zone {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .filedrop:is(.is-dragging) .filedrop__zone,
+  .filedrop__zone:hover {
+    border-color: var(--color-action);
+    background: color-mix(in srgb, var(--color-action) 8%, var(--color-surface));
+  }
+
+  .filedrop__zone :global(.filedrop__icon) {
+    width: 2rem;
+    height: 2rem;
+    color: var(--color-text-muted);
+  }
+
+  /* Le bouton est visuel seulement : c'est le libellé entier qui est cliquable. */
+  .filedrop__cta {
+    pointer-events: none;
+  }
+
+  .filedrop__or {
+    color: var(--color-text-muted);
+  }
+
+  /* Pas de glisser-déposer sur écran tactile : inutile d'en parler. */
+  @media (hover: none) {
+    .filedrop__or {
+      display: none;
+    }
+  }
+
+  .filedrop__hint {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .filedrop__error:empty {
+    display: none;
+  }
+
+  .filedrop__error {
+    margin-top: var(--space-2);
+    color: var(--color-error);
+    font-weight: 600;
+  }
+</style>

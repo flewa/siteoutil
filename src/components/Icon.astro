@@ -1,0 +1,40 @@
+---
+/**
+ * Icône lucide insérée en SVG au moment du build (aucun JS, aucune requête).
+ * Toujours décorative : le sens doit être porté par le texte voisin.
+ */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+interface Props {
+  name: string;
+  class?: string;
+}
+
+const { name, class: className } = Astro.props;
+
+const cache = ((globalThis as any).__iconCache ??= new Map<string, string>()) as Map<string, string>;
+let inner = cache.get(name);
+if (!inner) {
+  const file = join(process.cwd(), 'node_modules', 'lucide-static', 'icons', `${name}.svg`);
+  const raw = readFileSync(file, 'utf8');
+  const match = raw.match(/<svg[^>]*>([\s\S]*?)<\/svg>/);
+  if (!match?.[1]) throw new Error(`Icône illisible : ${name}`);
+  inner = match[1].replace(/\s*\n\s*/g, '');
+  cache.set(name, inner);
+}
+---
+
+<svg
+  class={className}
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+  set:html={inner}
+/>

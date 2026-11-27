@@ -1,0 +1,86 @@
+---
+/**
+ * Propose la page dans la langue du navigateur, sans jamais rediriger automatiquement.
+ * Bandeau fixe en bas de l'écran : il ne décale pas la mise en page (pas de CLS).
+ */
+import { LOCALES, type Locale } from '~/i18n/config';
+import { t, type Alternates } from '~/i18n/utils';
+
+interface Props {
+  locale: Locale;
+  alternates: Alternates;
+}
+
+const { locale, alternates } = Astro.props;
+const others = LOCALES.filter((l) => l !== locale);
+---
+
+{
+  others.map((l) => (
+    <aside class="lang-suggest" data-lang-suggest={l} lang={l} hidden>
+      <p>{t(l, 'lang.suggest')}</p>
+      <a class="btn btn--primary" href={alternates[l]} hreflang={l}>
+        {t(l, 'lang.suggestOpen')}
+      </a>
+      <button class="btn btn--quiet" type="button" data-lang-dismiss>
+        {t(l, 'lang.dismiss')}
+      </button>
+    </aside>
+  ))
+}
+
+<script>
+  const KEY = 'lang-suggest-dismissed';
+  const current = document.documentElement.lang;
+  let dismissed = false;
+  try {
+    dismissed = localStorage.getItem(KEY) === '1';
+  } catch {}
+  if (!dismissed) {
+    const wanted = (navigator.languages ?? [navigator.language]).map((l) => l.slice(0, 2).toLowerCase());
+    // Si la langue de la page fait partie des langues du navigateur, on ne propose rien.
+    if (!wanted.includes(current)) {
+      const target = wanted
+        .map((l) => document.querySelector<HTMLElement>(`[data-lang-suggest="${l}"]`))
+        .find(Boolean);
+      if (target) {
+        target.hidden = false;
+        target.querySelector('[data-lang-dismiss]')?.addEventListener('click', () => {
+          target.hidden = true;
+          try {
+            localStorage.setItem(KEY, '1');
+          } catch {}
+        });
+      }
+    }
+  }
+</script>
+
+<style>
+  .lang-suggest {
+    position: fixed;
+    inset-inline: var(--space-4);
+    bottom: var(--space-4);
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    max-width: 36rem;
+    margin-inline: auto;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+  }
+
+  .lang-suggest[hidden] {
+    display: none;
+  }
+
+  .lang-suggest p {
+    flex: 1 1 14rem;
+    font-weight: 600;
+  }
+</style>
