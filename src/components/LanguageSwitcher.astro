@@ -22,8 +22,8 @@ const { locale, alternates } = Astro.props;
             aria-current={l === locale ? 'page' : undefined}
             title={LOCALE_NAMES[l]}
           >
-            <span aria-hidden="true">{l.toUpperCase()}</span>
-            <span class="visually-hidden">{LOCALE_NAMES[l]}</span>
+            {l.toUpperCase()}
+            <span class="visually-hidden">– {LOCALE_NAMES[l]}</span>
           </a>
         </li>
       ))

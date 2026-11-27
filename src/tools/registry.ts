@@ -98,10 +98,10 @@ export const TOOLS: Tool[] = [
   },
   // 3. QR codes
   {
-    id: 'qr-code-generator', category: 'generators', icon: 'qr-code', schemaType: 'WebApplication', status: 'planned',
+    id: 'qr-code-generator', category: 'generators', icon: 'qr-code', schemaType: 'WebApplication', status: 'live',
     slug: { en: 'qr-code-generator', fr: 'generateur-qr-code' },
     name: { en: 'QR code generator', fr: 'Générateur de QR code' },
-    summary: { en: 'Free QR codes that never expire, for links, Wi-Fi and more.', fr: 'Des QR codes gratuits qui n’expirent jamais : liens, Wi-Fi et plus.' },
+    summary: { en: 'Free QR codes that never expire, for links, Wi-Fi and more.', fr: 'Des QR codes gratuits qui n’expirent jamais  liens, Wi-Fi et plus.' },
     related: ['image-resizer', 'fancy-text-generator', 'image-converter'],
   },
   // 4. Roue
@@ -204,7 +204,7 @@ export const TOOLS: Tool[] = [
     id: 'freecell', category: 'games', icon: 'spade', schemaType: 'VideoGame', status: 'planned',
     slug: { en: 'freecell', fr: 'freecell' },
     name: { en: 'FreeCell', fr: 'FreeCell' },
-    summary: { en: 'Almost every deal can be won. Use the four free cells well.', fr: 'Presque toutes les donnes se gagnent : utilisez bien les 4 cases libres.' },
+    summary: { en: 'Almost every deal can be won. Use the four free cells well.', fr: 'Presque toutes les donnes se gagnent  utilisez bien les 4 cases libres.' },
     related: ['spider-solitaire', 'mahjong-solitaire', 'sudoku'],
   },
 ];

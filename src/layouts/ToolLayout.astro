@@ -6,12 +6,13 @@
 import { render, type CollectionEntry } from 'astro:content';
 import type { Locale } from '~/i18n/config';
 import { homePath, t, toolAlternates, toolPath } from '~/i18n/utils';
-import { breadcrumbLd, faqLd, graph, toolLd, websiteLd } from '~/lib/seo/jsonld';
+import { absoluteUrl, breadcrumbLd, faqLd, graph, toolLd, webPageLd, websiteLd } from '~/lib/seo/jsonld';
 import type { Tool } from '~/tools/registry';
 import BaseLayout from './BaseLayout.astro';
 import Breadcrumbs from '~/components/Breadcrumbs.astro';
 import Faq from '~/components/Faq.astro';
 import RelatedTools from '~/components/RelatedTools.astro';
+import ToolShell from '~/components/ToolShell.astro';
 
 interface Props {
   locale: Locale;
@@ -29,9 +30,19 @@ const crumbs = [
   { name: tool.name[locale], path },
 ];
 
+const home = homePath(locale);
 const jsonLd = graph(
-  websiteLd(locale, homePath(locale), t(locale, 'home.description')),
-  toolLd({ tool, locale, path, name: tool.name[locale], description: data.description, featureList: data.features }),
+  websiteLd(locale, home, t(locale, 'home.description')),
+  webPageLd({
+    locale,
+    path,
+    title: data.title,
+    description: data.description,
+    homePath: home,
+    dateModified: data.updated,
+    mainEntityId: `${absoluteUrl(path)}#app`,
+  }),
+  toolLd({ tool, locale, path, homePath: home, name: tool.name[locale], description: data.description, featureList: data.features }),
   breadcrumbLd(crumbs),
   ...(data.faq.length ? [faqLd(data.faq)] : []),
 );
@@ -53,7 +64,9 @@ const jsonLd = graph(
       <p class="tool-intro">{data.intro}</p>
     </div>
 
-    <slot />
+    <ToolShell locale={locale} label={tool.name[locale]}>
+      <slot />
+    </ToolShell>
 
     <div class="tool-content">
       <article class="prose">

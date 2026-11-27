@@ -35,12 +35,14 @@ const { locale, items } = Astro.props;
   }
 
   li + li::before {
-    content: '/';
+    content: '/' / '';
     margin-inline: var(--space-2);
     color: var(--color-border-strong);
   }
 
   a {
+    display: inline-block;
+    min-height: 24px;
     color: var(--color-text-muted);
   }
 </style>

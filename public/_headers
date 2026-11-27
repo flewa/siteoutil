@@ -1,0 +1,18 @@
+# En-têtes Cloudflare Pages (format identique sur Netlify).
+
+# Caméra et micro autorisés pour nos propres pages seulement (tests de webcam et de micro).
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=(), payment=(), usb=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+
+# Fichiers dont le nom contient un hash : cache d'un an.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Polices : renommer le fichier si son contenu change.
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable

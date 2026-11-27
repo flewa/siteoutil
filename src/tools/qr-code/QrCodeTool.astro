@@ -1,0 +1,470 @@
+---
+import type { Locale } from '~/i18n/config';
+import ResultPanel from '~/components/ResultPanel.astro';
+import Icon from '~/components/Icon.astro';
+import { QR_STRINGS, type QrKey } from './strings';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = QR_STRINGS[locale];
+
+const TYPES = ['url', 'text', 'wifi', 'email', 'sms', 'vcard'] as const;
+
+// Textes dont le script a besoin (seulement la langue de la page).
+const runtimeKeys: QrKey[] = [
+  'preview.alt',
+  'warn.lowContrast',
+  'warn.inverted',
+  'error.tooLong',
+  'url.error',
+  'email.toError',
+  'sms.phoneError',
+  'style.logoError',
+  'copied',
+  'copiedAnnounce',
+  'copyError',
+  'fileName',
+  'type.wifi',
+];
+const runtime = Object.fromEntries(runtimeKeys.map((k) => [k, s[k]]));
+---
+
+<div class="qr" data-qr data-strings={JSON.stringify(runtime)}>
+  <form class="qr__form" novalidate autocomplete="off" data-qr-form>
+    <div class="qr__tabs" role="tablist" aria-label={s.typeLabel}>
+      {
+        TYPES.map((type, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={`qr-tab-${type}`}
+            aria-controls={`qr-panel-${type}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+            data-type={type}
+          >
+            {s[`type.${type}`]}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="qr__panel" role="tabpanel" id="qr-panel-url" aria-labelledby="qr-tab-url" data-panel="url">
+      <div class="field">
+        <label class="field__label" for="qr-url">{s['url.label']}</label>
+        <input
+          class="input"
+          id="qr-url"
+          name="url"
+          type="text"
+          inputmode="url"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder={s['url.placeholder']}
+          aria-describedby="qr-url-hint qr-url-error"
+        />
+        <p class="field__hint" id="qr-url-hint">{s['url.hint']}</p>
+        <p class="field__error" id="qr-url-error" data-error-for="url" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="qr__panel" role="tabpanel" id="qr-panel-text" aria-labelledby="qr-tab-text" data-panel="text" hidden>
+      <div class="field">
+        <label class="field__label" for="qr-text">{s['text.label']}</label>
+        <textarea class="input" id="qr-text" name="text" rows="3" aria-describedby="qr-text-hint"></textarea>
+        <p class="field__hint" id="qr-text-hint">{s['text.hint']}</p>
+      </div>
+    </div>
+
+    <div class="qr__panel" role="tabpanel" id="qr-panel-wifi" aria-labelledby="qr-tab-wifi" data-panel="wifi" hidden>
+      <div class="field">
+        <label class="field__label" for="qr-ssid">{s['wifi.ssid']}</label>
+        <input class="input" id="qr-ssid" name="ssid" type="text" autocapitalize="off" spellcheck="false" aria-describedby="qr-ssid-hint" />
+        <p class="field__hint" id="qr-ssid-hint">{s['wifi.ssidHint']}</p>
+      </div>
+      <div class="qr__row">
+        <div class="field" data-wifi-password>
+          <label class="field__label" for="qr-wifi-pass">{s['wifi.password']}</label>
+          <input class="input" id="qr-wifi-pass" name="wifiPassword" type="text" autocapitalize="off" spellcheck="false" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="qr-wifi-sec">{s['wifi.security']}</label>
+          <select class="input" id="qr-wifi-sec" name="security">
+            <option value="WPA">{s['wifi.secWpa']}</option>
+            <option value="WEP">{s['wifi.secWep']}</option>
+            <option value="nopass">{s['wifi.secNone']}</option>
+          </select>
+        </div>
+      </div>
+      <label class="qr__check">
+        <input type="checkbox" name="hidden" />
+        {s['wifi.hidden']}
+      </label>
+    </div>
+
+    <div class="qr__panel" role="tabpanel" id="qr-panel-email" aria-labelledby="qr-tab-email" data-panel="email" hidden>
+      <div class="field">
+        <label class="field__label" for="qr-email-to">{s['email.to']}</label>
+        <input class="input" id="qr-email-to" name="emailTo" type="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder={s['email.placeholder']} aria-describedby="qr-email-to-error" />
+        <p class="field__error" id="qr-email-to-error" data-error-for="emailTo" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label class="field__label" for="qr-email-subject">{s['email.subject']}</label>
+        <input class="input" id="qr-email-subject" name="emailSubject" type="text" />
+      </div>
+      <div class="field">
+        <label class="field__label" for="qr-email-body">{s['email.body']}</label>
+        <textarea class="input" id="qr-email-body" name="emailBody" rows="2"></textarea>
+      </div>
+    </div>
+
+    <div class="qr__panel" role="tabpanel" id="qr-panel-sms" aria-labelledby="qr-tab-sms" data-panel="sms" hidden>
+      <div class="field">
+        <label class="field__label" for="qr-sms-phone">{s['sms.phone']}</label>
+        <input class="input" id="qr-sms-phone" name="smsPhone" type="tel" inputmode="tel" aria-describedby="qr-sms-phone-hint qr-sms-phone-error" />
+        <p class="field__hint" id="qr-sms-phone-hint">{s['sms.phoneHint']}</p>
+        <p class="field__error" id="qr-sms-phone-error" data-error-for="smsPhone" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label class="field__label" for="qr-sms-message">{s['sms.message']}</label>
+        <textarea class="input" id="qr-sms-message" name="smsMessage" rows="2"></textarea>
+      </div>
+    </div>
+
+    <div class="qr__panel" role="tabpanel" id="qr-panel-vcard" aria-labelledby="qr-tab-vcard" data-panel="vcard" hidden>
+      <div class="qr__row">
+        <div class="field">
+          <label class="field__label" for="qr-vc-first">{s['vcard.first']}</label>
+          <input class="input" id="qr-vc-first" name="firstName" type="text" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="qr-vc-last">{s['vcard.last']}</label>
+          <input class="input" id="qr-vc-last" name="lastName" type="text" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="qr-vc-phone">{s['vcard.phone']}</label>
+          <input class="input" id="qr-vc-phone" name="phone" type="tel" inputmode="tel" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="qr-vc-email">{s['vcard.email']}</label>
+          <input class="input" id="qr-vc-email" name="email" type="email" inputmode="email" autocapitalize="off" spellcheck="false" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="qr-vc-org">{s['vcard.org']}</label>
+          <input class="input" id="qr-vc-org" name="org" type="text" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="qr-vc-url">{s['vcard.url']}</label>
+          <input class="input" id="qr-vc-url" name="website" type="text" inputmode="url" autocapitalize="off" spellcheck="false" />
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <div class="qr__output">
+    <ResultPanel locale={locale} title={s.previewTitle} emptyText={s['preview.empty']} id="qr-result">
+      <div class="qr__preview" data-qr-preview></div>
+      <Fragment slot="actions">
+        <button class="btn btn--primary" type="button" data-qr-png><Icon name="download" />{s.downloadPng}</button>
+        <button class="btn" type="button" data-qr-svg><Icon name="download" />{s.downloadSvg}</button>
+        <button class="btn" type="button" data-qr-copy hidden><Icon name="copy" /><span>{s.copy}</span></button>
+      </Fragment>
+    </ResultPanel>
+    <p class="qr__warn" data-qr-warn role="status"></p>
+    <p class="field__error" data-qr-error role="alert"></p>
+  </div>
+
+  <details class="qr__style">
+    <summary><Icon name="chevron-right" class="qr__chevron" />{s.styleSummary}</summary>
+    <div class="qr__style-body">
+      <div class="qr__row qr__colors">
+        <div class="field">
+          <label class="field__label" for="qr-fg">{s['style.fg']}</label>
+          <input class="qr__color" id="qr-fg" name="fg" type="color" value="#000000" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="qr-bg">{s['style.bg']}</label>
+          <input class="qr__color" id="qr-bg" name="bg" type="color" value="#ffffff" />
+        </div>
+        <button class="btn btn--quiet qr__swap" type="button" data-qr-swap>
+          <Icon name="arrow-left-right" />{s['style.swap']}
+        </button>
+      </div>
+
+      <div class="field">
+        <span class="field__label" id="qr-logo-label">{s['style.logo']}</span>
+        <div class="qr__logo">
+          <input class="visually-hidden" id="qr-logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif" aria-describedby="qr-logo-hint qr-logo-error" data-qr-logo-input />
+          <label class="btn" for="qr-logo" data-qr-logo-add><Icon name="image-plus" />{s['style.logoAdd']}</label>
+          <img class="qr__logo-thumb" alt="" width="44" height="44" data-qr-logo-thumb hidden />
+          <button class="btn btn--quiet" type="button" data-qr-logo-remove hidden>{s['style.logoRemove']}</button>
+        </div>
+        <p class="field__hint" id="qr-logo-hint">{s['style.logoHint']}</p>
+        <p class="field__error" id="qr-logo-error" data-qr-logo-error role="alert"></p>
+      </div>
+
+      <div class="qr__row">
+        <div class="field">
+          <label class="field__label" for="qr-size">{s['style.size']}</label>
+          <select class="input" id="qr-size" name="size">
+            <option value="512">512 × 512 px</option>
+            <option value="1024" selected>1024 × 1024 px</option>
+            <option value="2048">2048 × 2048 px</option>
+            <option value="4096">4096 × 4096 px</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="qr-margin">{s['style.margin']}</label>
+          <input class="input" id="qr-margin" name="margin" type="number" min="0" max="10" step="1" value="4" aria-describedby="qr-margin-hint" />
+          <p class="field__hint" id="qr-margin-hint">{s['style.marginHint']}</p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="qr-ecc">{s['style.ecc']}</label>
+        <select class="input" id="qr-ecc" name="ecc" aria-describedby="qr-ecc-hint qr-ecc-logo">
+          <option value="L">{s['style.eccL']}</option>
+          <option value="M" selected>{s['style.eccM']}</option>
+          <option value="Q">{s['style.eccQ']}</option>
+          <option value="H">{s['style.eccH']}</option>
+        </select>
+        <p class="field__hint" id="qr-ecc-hint">{s['style.eccHint']}</p>
+        <p class="field__hint" id="qr-ecc-logo" data-qr-ecc-logo hidden>{s['style.eccLogo']}</p>
+      </div>
+    </div>
+  </details>
+</div>
+
+<script>
+  import { initQrTool } from './client';
+
+  document.querySelectorAll<HTMLElement>('[data-qr]').forEach(initQrTool);
+</script>
+
+<style>
+  .qr {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-areas: 'form' 'output' 'style';
+  }
+
+  @media (min-width: 48rem) {
+    .qr {
+      grid-template-columns: minmax(0, 1fr) minmax(15rem, 19rem);
+      grid-template-areas: 'form output' 'style output';
+      align-items: start;
+      column-gap: var(--space-6);
+    }
+  }
+
+  .qr__form {
+    grid-area: form;
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .qr__output {
+    grid-area: output;
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .qr__style {
+    grid-area: style;
+  }
+
+  /* ---- Onglets ---- */
+  /* 6 onglets toujours visibles : 3 × 2 sur mobile, une ligne dès que la place le permet. */
+  .qr__tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-1);
+    padding: var(--space-1);
+    border-radius: var(--radius-control);
+    background: var(--color-surface-sunken);
+  }
+
+  @media (min-width: 30rem) {
+    .qr__tabs {
+      grid-template-columns: repeat(6, auto);
+    }
+  }
+
+  .qr__tabs [role='tab'] {
+    min-height: 40px;
+    padding: var(--space-1) var(--space-3);
+    border: 0;
+    border-radius: calc(var(--radius-control) - 2px);
+    background: transparent;
+    color: var(--color-text-muted);
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .qr__tabs [role='tab']:hover {
+    color: var(--color-text);
+  }
+
+  .qr__tabs [role='tab'][aria-selected='true'] {
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow:
+      0 0 0 1px var(--color-border),
+      0 2px 0 var(--color-border-strong);
+  }
+
+  .qr__panel {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .qr__panel[hidden] {
+    display: none;
+  }
+
+  .qr__row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: var(--space-3);
+  }
+
+  .qr__check {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  .qr__check input {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--color-action);
+  }
+
+  .field__error:empty {
+    display: none;
+  }
+
+  /* ---- Aperçu ----
+     Mobile : aperçu et boutons côte à côte, pour que « Télécharger » reste dans le premier écran. */
+  .qr__preview {
+    width: 9rem;
+    aspect-ratio: 1;
+  }
+
+  .qr__preview :global(svg) {
+    width: 100%;
+    height: 100%;
+    border-radius: 4px;
+  }
+
+  .qr__output :global(.result__body) {
+    min-height: 9rem;
+    padding: var(--space-2);
+  }
+
+  .qr__output :global(.result.has-result) {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .qr__output :global(.result__actions) {
+    flex-direction: column;
+  }
+
+  @media (min-width: 48rem) {
+    .qr__preview {
+      width: 100%;
+    }
+
+    .qr__output :global(.result__body) {
+      min-height: 13rem;
+      padding: var(--space-4);
+    }
+
+    .qr__output :global(.result.has-result) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .qr__warn {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+  }
+
+  .qr__warn:empty {
+    display: none;
+  }
+
+  /* ---- Réglages ---- */
+  .qr__style summary {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    font-weight: 600;
+    color: var(--color-link);
+    cursor: pointer;
+  }
+
+  .qr__style summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .qr__style summary :global(.qr__chevron) {
+    width: 1.1em;
+    height: 1.1em;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .qr__style[open] summary :global(.qr__chevron) {
+    transform: rotate(90deg);
+  }
+
+  .qr__style-body {
+    display: grid;
+    gap: var(--space-4);
+    padding-top: var(--space-2);
+  }
+
+  .qr__colors {
+    align-items: end;
+  }
+
+  .qr__color {
+    width: 100%;
+    height: 44px;
+    padding: 2px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    cursor: pointer;
+  }
+
+  .qr__logo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .qr__logo :global(input:focus-visible + label) {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .qr__logo-thumb {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    background: #fff;
+  }
+</style>
