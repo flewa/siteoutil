@@ -1,0 +1,365 @@
+---
+import type { Locale } from '~/i18n/config';
+import Icon from '~/components/Icon.astro';
+import { LAYOUT_IDS, PHYSICAL, keyCodes, renderKeyboard, type LayoutId } from './layout';
+import { KB_STRINGS, keyNames, type KbKey } from './strings';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = KB_STRINGS[locale];
+// Rendu de départ : disposition la plus probable pour la langue de la page. Le script l'ajuste ensuite.
+const layout: LayoutId = locale === 'fr' ? 'fr' : 'us';
+const iso = PHYSICAL[layout] === 'iso';
+const board = renderKeyboard({ layout, names: keyNames(locale, { iso, mac: false }) }, true);
+const total = keyCodes(PHYSICAL[layout], true).length;
+
+const runtimeKeys = Object.keys(s).filter((k) => !k.startsWith('layout.')) as KbKey[];
+const runtime = Object.fromEntries(runtimeKeys.map((k) => [k, s[k]]));
+---
+
+<div class="kbt" data-kbt data-locale={locale} data-strings={JSON.stringify(runtime)}>
+  <div class="kbt__bar">
+    <div class="kbt__field">
+      <label class="field__label" for="kbt-layout">{s.layout}</label>
+      <select class="input" id="kbt-layout" name="layout">
+        {LAYOUT_IDS.map((id) => <option value={id} selected={id === layout}>{s[`layout.${id}`]}</option>)}
+      </select>
+    </div>
+    <label class="kbt__check">
+      <input type="checkbox" name="numpad" checked />
+      {s.numpad}
+    </label>
+    <button class="btn btn--quiet kbt__reset" type="button" data-kbt-reset>
+      <Icon name="rotate-ccw" />{s.reset}
+    </button>
+  </div>
+
+  <div
+    class="kbt__area"
+    tabindex="0"
+    role="application"
+    aria-label={s.areaLabel}
+    aria-describedby="kbt-hint"
+    data-kbt-area
+  >
+    <Fragment set:html={board} />
+  </div>
+
+  <div class="kbt__results">
+    <dl class="kbt__stats">
+      <div>
+        <dt>{s['stat.tested']}</dt>
+        <dd data-stat="tested">0 / {total}</dd>
+      </div>
+      <div>
+        <dt>{s['stat.max']}</dt>
+        <dd data-stat="max">0</dd>
+      </div>
+      <div>
+        <dt>{s['stat.chatter']}</dt>
+        <dd data-stat="chatter">0</dd>
+      </div>
+    </dl>
+
+    <section class="kbt__last" aria-labelledby="kbt-last-title">
+      <p class="kbt__last-title" id="kbt-last-title">{s['last.title']}</p>
+      <p class="kbt__last-empty" data-kbt-last-empty>{s['last.none']}</p>
+      <dl class="kbt__last-grid" data-kbt-last hidden>
+        <div><dt>{s['last.key']}</dt><dd data-last="key"></dd></div>
+        <div><dt>{s['last.code']}</dt><dd><code data-last="code"></code></dd></div>
+        <div><dt>{s['last.position']}</dt><dd data-last="position"></dd></div>
+      </dl>
+    </section>
+  </div>
+
+  <p class="kbt__status" role="status" data-kbt-status>{s.start}</p>
+  <p class="kbt__hint" id="kbt-hint">{s.areaHint}</p>
+  <p class="kbt__touch">{s.touchNote}</p>
+
+  <details class="kbt__untested">
+    <summary data-kbt-untested-summary>{s.untested.replace('{count}', String(total))}</summary>
+    <ul data-kbt-untested></ul>
+  </details>
+</div>
+
+<script>
+  import { initKeyboardTest } from './client';
+
+  document.querySelectorAll<HTMLElement>('[data-kbt]').forEach(initKeyboardTest);
+</script>
+
+<style>
+  .kbt {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .kbt__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .kbt__field {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .kbt__field .input {
+    width: auto;
+  }
+
+  .kbt__check {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  .kbt__check input {
+    width: 1.5rem;
+    height: 1.5rem;
+    accent-color: var(--color-action);
+  }
+
+  .kbt__reset {
+    margin-left: auto;
+  }
+
+  .kbt__reset :global(svg) {
+    width: 1.1em;
+    height: 1.1em;
+  }
+
+  /* ---- Zone de capture ---- */
+  .kbt__area {
+    padding: var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface-sunken);
+    cursor: pointer;
+  }
+
+  .kbt__area:focus {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .kbt__hint {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .kbt__touch {
+    display: none;
+    font-weight: 600;
+  }
+
+  @media (hover: none) and (pointer: coarse) {
+    .kbt__touch {
+      display: block;
+    }
+  }
+
+  /* ---- Clavier ---- */
+  .kbt :global(.kb-board) {
+    position: relative;
+    width: 100%;
+    container-type: inline-size;
+    user-select: none;
+  }
+
+  .kbt :global(.kb-key) {
+    --kb-gap: 0.22cqi;
+    position: absolute;
+    display: grid;
+    place-content: center;
+    padding: var(--kb-gap);
+    font-family: var(--font-body);
+    font-size: clamp(6px, 1.55cqi, 14px);
+    font-weight: 600;
+    line-height: 1.05;
+    color: var(--color-text);
+    text-align: center;
+  }
+
+  /* Le dessin de la touche, en retrait de --kb-gap pour séparer les touches. */
+  .kbt :global(.kb-key)::before {
+    content: '';
+    position: absolute;
+    inset: var(--kb-gap);
+    border: 1px solid var(--color-border-strong);
+    border-bottom-width: 0.45cqi;
+    border-radius: 0.6cqi;
+    background: var(--color-surface);
+    transition:
+      transform var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .kbt :global(.kb-key > span) {
+    position: relative;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .kbt :global(.kb-small) {
+    font-size: clamp(5px, 1.15cqi, 11px);
+  }
+
+  .kbt :global(.kb-top),
+  .kbt :global(.kb-bottom) {
+    display: block;
+  }
+
+  .kbt :global(.kb-top) {
+    font-size: 0.85em;
+    color: var(--color-text-muted);
+  }
+
+  /* Testée : teinte verte + barre inférieure épaisse (pas seulement la couleur). */
+  .kbt :global(.kb-key.is-tested)::before {
+    background: color-mix(in srgb, var(--color-success) 24%, var(--color-surface));
+    border-color: var(--color-success);
+    border-bottom-width: 0.8cqi;
+  }
+
+  /* Enfoncée maintenant : couleur d'action, la touche s'enfonce. */
+  .kbt :global(.kb-key.is-down) {
+    color: var(--color-on-action);
+  }
+
+  .kbt :global(.kb-key.is-down)::before {
+    background: var(--color-action);
+    border-color: var(--color-action-edge);
+    transform: translateY(0.3cqi);
+  }
+
+  .kbt :global(.kb-key.is-down > span) {
+    transform: translateY(0.3cqi);
+  }
+
+  .kbt :global(.kb-key.is-down .kb-top) {
+    color: inherit;
+  }
+
+  /* Double frappe suspecte : contour d'erreur en pointillés. */
+  .kbt :global(.kb-key.is-chatter)::before {
+    outline: 0.35cqi dashed var(--color-error);
+    outline-offset: 0.1cqi;
+  }
+
+  /* ---- Résultats ---- */
+  .kbt__results {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 48rem) {
+    .kbt__results {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+  }
+
+  .kbt__stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .kbt__stats > div,
+  .kbt__last {
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+  }
+
+  .kbt__stats dt {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .kbt__stats dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--font-size-xl);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kbt__last-title {
+    font-family: var(--font-body);
+    font-size: var(--font-size-sm);
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  .kbt__last-empty {
+    font-size: var(--font-size-sm);
+  }
+
+  .kbt__last-grid {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+    gap: var(--space-4);
+    margin: 0;
+  }
+
+  .kbt__last-grid dt {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+  }
+
+  .kbt__last-grid dd {
+    margin: 0;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .kbt__last-grid code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+
+  .kbt__status {
+    font-weight: 600;
+  }
+
+  .kbt__untested summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    color: var(--color-link);
+    cursor: pointer;
+  }
+
+  .kbt__untested ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .kbt__untested li {
+    padding: 0 var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    font-size: var(--font-size-sm);
+  }
+
+  .kbt__untested code {
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+  }
+</style>

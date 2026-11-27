@@ -40,7 +40,7 @@ export interface Tool {
 export const TOOLS: Tool[] = [
   // 1. Tests de matériel
   {
-    id: 'keyboard-test', category: 'hardware', icon: 'keyboard', schemaType: 'WebApplication', status: 'planned',
+    id: 'keyboard-test', category: 'hardware', icon: 'keyboard', schemaType: 'WebApplication', status: 'live',
     slug: { en: 'keyboard-test', fr: 'test-clavier' },
     name: { en: 'Keyboard test', fr: 'Test de clavier' },
     summary: { en: 'Press every key and see which ones respond.', fr: 'Appuyez sur chaque touche et voyez lesquelles répondent.' },
