@@ -383,3 +383,31 @@ test('transparency: kept in PNG, filled with the background in JPG', async ({ pa
   out = await download(page, [[0.5, 0.25]]);
   expect(near(out.colors[0]!, [255, 255, 255, 255], 6)).toBe(true);
 });
+
+test('layout before and after opening a photo: blocks stacked in order, nothing overlaps', async ({ page }) => {
+  // Régression : sur bureau, avant l'ouverture d'une image, la zone de dépôt était tassée à gauche et le texte
+  // de confidentialité passait par-dessus les listes.
+  const boxes = () =>
+    page.evaluate(() =>
+      ['.rsz__presets', '.rsz__drop', '.rsz__stage', '.rsz__primary', '.rsz__privacy']
+        .map((sel) => document.querySelector<HTMLElement>(sel)!)
+        .filter((el) => el.offsetParent !== null)
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          return { sel: el.className.split(' ')[0], top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width };
+        }),
+    );
+  const overlaps = (b: Awaited<ReturnType<typeof boxes>>) =>
+    b.flatMap((x, i) =>
+      b.slice(i + 1).filter((y) => x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1).map((y) => `${x.sel} / ${y.sel}`),
+    );
+  await page.goto(EN);
+  const before = await boxes();
+  expect(overlaps(before)).toEqual([]);
+  const [presets, drop, privacy] = before;
+  expect(drop!.width).toBeCloseTo(presets!.width, 0);
+  expect(drop!.top).toBeGreaterThan(presets!.bottom);
+  expect(privacy!.top).toBeGreaterThan(drop!.bottom);
+  await open(page, RED_BLUE);
+  expect(overlaps(await boxes())).toEqual([]);
+});

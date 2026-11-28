@@ -149,15 +149,16 @@ const BACKGROUNDS = ['blur', 'white', 'black', 'color'] as const;
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* Bureau : aperçu à gauche, réglages à droite. Sur téléphone, tout suit l'ordre du document. */
+  /* Bureau, image ouverte : aperçu à gauche, réglages à droite. Sinon (téléphone, ou pas encore d'image),
+     tout suit l'ordre du document : les zones nommées ne doivent pas s'appliquer sans la grille qui les définit. */
   @media (min-width: 48rem) {
-    .rsz__presets { grid-area: presets; }
-    .rsz__msgs { grid-area: msgs; }
-    .rsz__stage { grid-area: stage; }
-    .rsz__primary { grid-area: primary; }
-    .rsz__meta { grid-area: meta; }
-    .rsz__secondary { grid-area: secondary; }
-    .rsz__privacy { grid-area: privacy; }
+    .rsz.has-image .rsz__presets { grid-area: presets; }
+    .rsz.has-image .rsz__msgs { grid-area: msgs; }
+    .rsz.has-image .rsz__stage { grid-area: stage; }
+    .rsz.has-image .rsz__primary { grid-area: primary; }
+    .rsz.has-image .rsz__meta { grid-area: meta; }
+    .rsz.has-image .rsz__secondary { grid-area: secondary; }
+    .rsz.has-image .rsz__privacy { grid-area: privacy; }
 
     .rsz.has-image {
       grid-template-columns: minmax(0, 1fr) 17rem;
