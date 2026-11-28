@@ -1,2 +1,5 @@
 * text=auto eol=lf
 *.woff2 binary
+*.heic binary
+*.avif binary
+*.wasm binary

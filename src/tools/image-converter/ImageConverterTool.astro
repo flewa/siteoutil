@@ -1,0 +1,211 @@
+---
+import type { Locale } from '~/i18n/config';
+import FileDrop from '~/components/FileDrop.astro';
+import Icon from '~/components/Icon.astro';
+import { ACCEPT, DEFAULT_QUALITY } from './logic';
+import { CONVERTER_STRINGS } from './strings';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = CONVERTER_STRINGS[locale];
+---
+
+<div class="conv" data-conv data-locale={locale} data-strings={JSON.stringify(s)}>
+  <div class="conv__options">
+    <fieldset class="conv__formats">
+      <legend class="field__label">{s.formatLegend}</legend>
+      <div class="conv__seg">
+        {(['jpeg', 'png'] as const).map((f) => (
+          <label class="conv__opt">
+            <input class="visually-hidden" type="radio" name="conv-format" value={f} checked={f === 'jpeg'} aria-describedby="conv-format-hint" />
+            <span>{s[`format.${f}`]}</span>
+          </label>
+        ))}
+      </div>
+      <p class="field__hint" id="conv-format-hint" data-conv-format-hint>{s['formatHint.jpeg']}</p>
+    </fieldset>
+    <div class="field conv__quality" data-conv-quality-field>
+      <div class="conv__quality-head">
+        <label class="field__label" for="conv-quality">{s.quality}</label>
+        <output class="field__label" for="conv-quality" aria-hidden="true" data-conv-quality-out>{s.qualityValue.replace('{v}', String(DEFAULT_QUALITY))}</output>
+      </div>
+      <input id="conv-quality" type="range" min="40" max="100" step="5" value={DEFAULT_QUALITY} data-conv-quality />
+    </div>
+  </div>
+
+  <FileDrop locale={locale} id="conv-files" accept={ACCEPT} formatsLabel={s.formats} multiple />
+  <p class="field__hint conv__privacy"><Icon name="shield-check" />{s.privacy}</p>
+
+  <ul class="conv__list" aria-label={s.listLabel} data-conv-list hidden></ul>
+  <div class="conv__bulk" data-conv-bulk hidden>
+    <button class="btn btn--primary" type="button" data-conv-zip><Icon name="archive" /><span data-conv-zip-label></span></button>
+    <button class="btn btn--quiet" type="button" data-conv-clear><Icon name="trash-2" />{s.clearAll}</button>
+  </div>
+</div>
+
+<script>
+  import { initImageConverter } from './client';
+
+  document.querySelectorAll<HTMLElement>('[data-conv]').forEach(initImageConverter);
+</script>
+
+<style>
+  .conv {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .conv__options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: var(--space-3) var(--space-6);
+  }
+
+  .conv__formats {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    flex: 1 1 16rem;
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .conv__seg {
+    display: grid;
+    grid-template-columns: repeat(2, 6rem);
+    gap: var(--space-1);
+  }
+
+  .conv__opt {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .conv__opt:has(input:checked) {
+    background: var(--color-action);
+    border-color: var(--color-action-edge);
+    color: var(--color-on-action);
+  }
+
+  .conv__opt:has(input:focus-visible) {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .conv__quality {
+    flex: 1 1 12rem;
+    max-width: 20rem;
+  }
+
+  .conv__quality input {
+    width: 100%;
+    min-height: 44px;
+    accent-color: var(--color-action);
+  }
+
+  .conv__quality-head {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .conv__quality output {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .conv__privacy {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .conv__privacy :global(svg) {
+    flex: none;
+    width: 1.1em;
+    height: 1.1em;
+  }
+
+  .conv__list {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .conv__list :global(li) {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+  }
+
+  .conv__list :global(.thumb) {
+    width: 4rem;
+    height: 4rem;
+    border-radius: 6px;
+    background: var(--color-surface-sunken);
+    object-fit: cover;
+  }
+
+  .conv__list :global(.name) {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .conv__list :global(.status) {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .conv__list :global(li.is-error .status) {
+    color: var(--color-error);
+    font-weight: 600;
+  }
+
+  .conv__list :global(.actions) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: end;
+    gap: var(--space-1);
+  }
+
+  @media (max-width: 30rem) {
+    .conv__list :global(li) {
+      grid-template-columns: 3.5rem minmax(0, 1fr);
+    }
+
+    .conv__list :global(.thumb) {
+      width: 3.5rem;
+      height: 3.5rem;
+    }
+
+    .conv__list :global(.actions) {
+      grid-column: 1 / -1;
+      justify-content: start;
+    }
+  }
+
+  .conv__bulk {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+</style>

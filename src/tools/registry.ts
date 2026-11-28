@@ -140,7 +140,7 @@ export const TOOLS: Tool[] = [
   },
   // 8. Convertisseur d'images
   {
-    id: 'image-converter', category: 'images', icon: 'image', schemaType: 'WebApplication', status: 'planned',
+    id: 'image-converter', category: 'images', icon: 'image', schemaType: 'WebApplication', status: 'live',
     slug: { en: 'image-converter', fr: 'convertisseur-image' },
     name: { en: 'Image converter', fr: 'Convertisseur d’images' },
     summary: { en: 'Turn HEIC, WebP and AVIF into JPG or PNG, without uploading.', fr: 'Convertissez HEIC, WebP et AVIF en JPG ou PNG, sans envoi.' },
