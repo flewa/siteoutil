@@ -1,0 +1,244 @@
+---
+import type { Locale } from '~/i18n/config';
+import Icon from '~/components/Icon.astro';
+import { buttonLabel } from './logic';
+import { PAD_STRINGS } from './strings';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = PAD_STRINGS[locale];
+const lbl = (i: number) => buttonLabel('xbox', i);
+
+// Position des boutons sur le dessin (viewBox 400 × 250), disposition standard du W3C.
+const FACE = [
+  { i: 0, x: 292, y: 128 },
+  { i: 1, x: 316, y: 104 },
+  { i: 2, x: 268, y: 104 },
+  { i: 3, x: 292, y: 80 },
+];
+const DPAD = [
+  { i: 12, x: 108, y: 80 },
+  { i: 13, x: 108, y: 128 },
+  { i: 14, x: 84, y: 104 },
+  { i: 15, x: 132, y: 104 },
+];
+---
+
+<div class="pad" data-pad data-state="waiting" data-strings={JSON.stringify(s)}>
+  <p class="pad__status" role="status" data-pad-status>{s.waiting}</p>
+
+  <div class="pad__field" data-pad-select-field hidden>
+    <label class="field__label" for="pad-select">{s.controller}</label>
+    <select class="input" id="pad-select" data-pad-select></select>
+  </div>
+
+  <svg class="pad__svg" viewBox="0 0 400 250" aria-hidden="true" data-pad-svg>
+    <!-- Gâchettes : remplissage proportionnel à la pression -->
+    <g data-btn="6"><rect class="pad__trig" x="64" y="6" width="60" height="22" rx="6" /><rect class="pad__trig-fill" x="64" y="6" width="60" height="22" rx="6" data-fill /><text x="94" y="21">{lbl(6)}</text></g>
+    <g data-btn="7"><rect class="pad__trig" x="276" y="6" width="60" height="22" rx="6" /><rect class="pad__trig-fill" x="276" y="6" width="60" height="22" rx="6" data-fill /><text x="306" y="21">{lbl(7)}</text></g>
+    <g data-btn="4"><rect class="pad__key" x="56" y="34" width="76" height="16" rx="8" /><text x="94" y="46">{lbl(4)}</text></g>
+    <g data-btn="5"><rect class="pad__key" x="268" y="34" width="76" height="16" rx="8" /><text x="306" y="46">{lbl(5)}</text></g>
+    <path class="pad__body" d="M70 58 Q200 44 330 58 Q380 66 392 150 Q402 232 350 238 Q318 242 290 200 L110 200 Q82 242 50 238 Q-2 232 8 150 Q20 66 70 58 Z" />
+    {DPAD.map((b) => (
+      <g data-btn={b.i}><rect class="pad__key" x={b.x - 11} y={b.y - 11} width="22" height="22" rx="4" /><text x={b.x} y={b.y + 5}>{lbl(b.i)}</text></g>
+    ))}
+    {FACE.map((b) => (
+      <g data-btn={b.i}><circle class="pad__key" cx={b.x} cy={b.y} r="13" /><text x={b.x} y={b.y + 5}>{lbl(b.i)}</text></g>
+    ))}
+    <g data-btn="8"><rect class="pad__key" x="160" y="92" width="28" height="14" rx="7" /><text class="pad__small" x="174" y="120">{lbl(8)}</text></g>
+    <g data-btn="9"><rect class="pad__key" x="212" y="92" width="28" height="14" rx="7" /><text class="pad__small" x="226" y="120">{lbl(9)}</text></g>
+    <g data-btn="16"><circle class="pad__key" cx="200" cy="72" r="11" /><text class="pad__small" x="200" y="76">{lbl(16)}</text></g>
+    <!-- Joysticks : cercle de course + position ; appui = bouton 10 / 11 -->
+    <g data-btn="10"><circle class="pad__well" cx="150" cy="160" r="30" /><circle class="pad__key pad__stick" cx="150" cy="160" r="12" data-stick="left" /></g>
+    <g data-btn="11"><circle class="pad__well" cx="250" cy="160" r="30" /><circle class="pad__key pad__stick" cx="250" cy="160" r="12" data-stick="right" /></g>
+  </svg>
+
+  <dl class="pad__stats">
+    <div><dt>{s['stat.buttons']}</dt><dd data-stat="buttons">—</dd></div>
+    <div><dt>{s['stat.left']}</dt><dd data-stat="left">—</dd></div>
+    <div><dt>{s['stat.right']}</dt><dd data-stat="right">—</dd></div>
+    <div><dt>{s['stat.lt']}</dt><dd data-stat="lt">—</dd></div>
+    <div><dt>{s['stat.rt']}</dt><dd data-stat="rt">—</dd></div>
+  </dl>
+
+  <div class="pad__actions">
+    <button class="btn btn--primary" type="button" data-pad-drift aria-describedby="pad-drift-hint" aria-disabled="true">
+      <Icon name="crosshair" />{s.drift}
+    </button>
+    <button class="btn" type="button" data-pad-vibrate aria-disabled="true"><Icon name="vibrate" />{s.vibrate}</button>
+  </div>
+  <p class="field__hint" id="pad-drift-hint">{s.driftHint}</p>
+  <div class="pad__drift" data-pad-drift-out aria-live="polite"></div>
+
+  <details class="pad__raw">
+    <summary>{s.raw}</summary>
+    <div class="pad__raw-lists">
+      <ul data-pad-raw-buttons></ul>
+      <ul data-pad-raw-axes></ul>
+    </div>
+  </details>
+</div>
+
+<script>
+  import { initGamepadTest } from './client';
+
+  document.querySelectorAll<HTMLElement>('[data-pad]').forEach(initGamepadTest);
+</script>
+
+<style>
+  .pad {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .pad__status {
+    font-weight: 600;
+  }
+
+  .pad[data-state='waiting'] .pad__status {
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  .pad[data-state='connected'] .pad__status {
+    color: var(--color-success);
+  }
+
+  .pad__field {
+    display: grid;
+    gap: var(--space-1);
+    max-width: 28rem;
+  }
+
+  .pad__svg {
+    width: min(100%, 34rem);
+    margin-inline: auto;
+  }
+
+  .pad[data-state='waiting'] .pad__svg {
+    opacity: 0.55;
+  }
+
+  .pad__body {
+    fill: var(--color-surface-sunken);
+    stroke: var(--color-border-strong);
+    stroke-width: 2;
+  }
+
+  .pad__key,
+  .pad__trig {
+    fill: var(--color-surface);
+    stroke: var(--color-border-strong);
+    stroke-width: 1.5;
+    transition: fill var(--duration-fast) var(--ease-out);
+  }
+
+  .pad__well {
+    fill: var(--color-surface);
+    stroke: var(--color-border);
+    stroke-width: 1.5;
+  }
+
+  .pad__trig-fill {
+    fill: var(--color-action);
+    transform-box: fill-box;
+    transform-origin: bottom;
+    transform: scaleY(0);
+  }
+
+  .pad__svg text {
+    fill: var(--color-text);
+    font: 600 11px var(--font-body);
+    text-anchor: middle;
+    pointer-events: none;
+  }
+
+  .pad__svg .pad__small {
+    font-size: 8px;
+  }
+
+  /* Testé : contour vert épais ; appuyé : couleur d'action. */
+  .pad__svg :global(g.is-tested) .pad__key {
+    stroke: var(--color-success);
+    stroke-width: 3;
+  }
+
+  .pad__svg :global(g.is-down) .pad__key {
+    fill: var(--color-action);
+  }
+
+  .pad__svg :global(g.is-down) text {
+    fill: var(--color-on-action);
+  }
+
+  .pad__stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .pad__stats > div {
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+  }
+
+  .pad__stats dt {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .pad__stats dd {
+    margin: 0;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pad__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .pad__actions :global(svg) {
+    width: 1.15em;
+    height: 1.15em;
+  }
+
+  .pad__drift:empty {
+    display: none;
+  }
+
+  .pad__drift {
+    display: grid;
+    gap: var(--space-1);
+    font-weight: 600;
+  }
+
+  .pad__raw summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    color: var(--color-link);
+    cursor: pointer;
+  }
+
+  .pad__raw-lists {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: var(--space-3);
+  }
+
+  .pad__raw ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-variant-numeric: tabular-nums;
+    font-size: var(--font-size-sm);
+  }
+</style>

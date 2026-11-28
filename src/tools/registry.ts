@@ -70,7 +70,7 @@ export const TOOLS: Tool[] = [
     related: ['webcam-test', 'keyboard-test', 'gamepad-test'],
   },
   {
-    id: 'gamepad-test', category: 'hardware', icon: 'gamepad-2', schemaType: 'WebApplication', status: 'planned',
+    id: 'gamepad-test', category: 'hardware', icon: 'gamepad-2', schemaType: 'WebApplication', status: 'live',
     slug: { en: 'gamepad-test', fr: 'test-manette' },
     name: { en: 'Gamepad test', fr: 'Test de manette' },
     summary: { en: 'Check buttons, triggers, sticks and drift on any controller.', fr: 'Testez boutons, gâchettes, joysticks et dérive de votre manette.' },
