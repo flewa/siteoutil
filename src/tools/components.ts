@@ -11,6 +11,7 @@ import MicTestTool from './mic-test/MicTestTool.astro';
 import QrCodeTool from './qr-code/QrCodeTool.astro';
 import ReactionTimeTool from './reaction-time-test/ReactionTimeTool.astro';
 import WebcamTestTool from './webcam-test/WebcamTestTool.astro';
+import WheelSpinnerTool from './wheel-spinner/WheelSpinnerTool.astro';
 
 export const TOOL_COMPONENTS: Record<string, (props: any) => any> = {
   'cps-test': CpsTestTool,
@@ -21,4 +22,5 @@ export const TOOL_COMPONENTS: Record<string, (props: any) => any> = {
   'qr-code-generator': QrCodeTool,
   'reaction-time-test': ReactionTimeTool,
   'webcam-test': WebcamTestTool,
+  'wheel-spinner': WheelSpinnerTool,
 };

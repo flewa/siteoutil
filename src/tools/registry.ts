@@ -108,9 +108,9 @@ export const TOOLS: Tool[] = [
   },
   // 4. Roue
   {
-    id: 'wheel-spinner', category: 'generators', icon: 'ferris-wheel', schemaType: 'WebApplication', status: 'planned',
-    slug: { en: 'wheel-spinner', fr: 'roue-tirage-au-sort' },
-    name: { en: 'Wheel spinner', fr: 'Roue de tirage au sort' },
+    id: 'wheel-spinner', category: 'generators', icon: 'ferris-wheel', schemaType: 'WebApplication', status: 'live',
+    slug: { en: 'wheel-spinner', fr: 'roue-aleatoire' },
+    name: { en: 'Wheel spinner', fr: 'Roue aléatoire' },
     summary: { en: 'Enter names and spin the wheel to pick one at random.', fr: 'Entrez des noms et faites tourner la roue pour en tirer un.' },
     related: ['qr-code-generator', 'word-search', 'reaction-time-test'],
   },

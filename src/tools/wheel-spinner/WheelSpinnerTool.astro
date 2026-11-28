@@ -1,0 +1,226 @@
+---
+import type { Locale } from '~/i18n/config';
+import Icon from '~/components/Icon.astro';
+import { parseEntries } from './logic';
+import { WHEEL_STRINGS } from './strings';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = WHEEL_STRINGS[locale];
+const count = parseEntries(s.sample).length;
+const countText = s['count.other'].replace('{n}', String(count));
+---
+
+<div class="wheel" data-wheel data-state="ready" data-locale={locale} data-strings={JSON.stringify(s)}>
+  <div class="wheel__stage">
+    <div class="wheel__dial">
+      <svg class="wheel__pointer" viewBox="0 0 32 28" aria-hidden="true"><path d="M2 2h28L16 26z" /></svg>
+      <canvas class="wheel__canvas" role="img" aria-label={s.wheelLabel.replace('{count}', countText)} data-wheel-canvas></canvas>
+      <!-- Rappel du résultat sur la roue, visible sans défiler ; le texte lu est celui du bloc Résultat. -->
+      <p class="wheel__flash" aria-hidden="true" data-wheel-flash hidden></p>
+    </div>
+    <button class="btn btn--primary wheel__spin" type="button" data-wheel-spin>
+      <Icon name="rotate-cw" /><span data-wheel-spin-label>{s.spin}</span>
+    </button>
+    <p class="field__hint" id="wheel-few" data-wheel-few hidden>{s.tooFew}</p>
+    <div class="wheel__result" data-wheel-result hidden>
+      <p class="field__label">{s.winner}</p>
+      <p class="wheel__winner" data-wheel-winner></p>
+      <button class="btn" type="button" data-wheel-remove><Icon name="x" />{s.removeWinner}</button>
+    </div>
+  </div>
+
+  <div class="wheel__side">
+    <div class="field">
+      <div class="wheel__label-row">
+        <label class="field__label" for="wheel-entries">{s.entriesLabel}</label>
+        <span class="field__hint" data-wheel-count>{countText}</span>
+      </div>
+      <textarea class="input wheel__entries" id="wheel-entries" rows="7" spellcheck="false" aria-describedby="wheel-entries-hint" data-wheel-entries>{s.sample}</textarea>
+      <p class="field__hint" id="wheel-entries-hint">{s.entriesHint}</p>
+    </div>
+
+    <label class="wheel__check">
+      <input type="checkbox" data-wheel-auto />
+      <span>{s.autoRemove}</span>
+    </label>
+
+    <div class="wheel__tools">
+      <button class="btn" type="button" data-wheel-shuffle><Icon name="shuffle" />{s.shuffle}</button>
+      <button class="btn" type="button" data-wheel-sort><Icon name="arrow-down-a-z" />{s.sort}</button>
+      <button class="btn" type="button" data-wheel-clear><Icon name="trash-2" />{s.clear}</button>
+    </div>
+    <div class="wheel__notice" data-wheel-notice hidden>
+      <p>{s.cleared}</p>
+      <button class="btn btn--quiet" type="button" data-wheel-undo><Icon name="undo-2" />{s.undo}</button>
+    </div>
+
+    <div class="wheel__history" data-wheel-history hidden>
+      <p class="field__label" id="wheel-history-title">{s.history}</p>
+      <ol aria-labelledby="wheel-history-title" data-wheel-history-list></ol>
+      <button class="btn btn--quiet" type="button" data-wheel-history-clear>{s.clearHistory}</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { initWheelSpinner } from './client';
+
+  document.querySelectorAll<HTMLElement>('[data-wheel]').forEach(initWheelSpinner);
+</script>
+
+<style>
+  .wheel {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  @media (min-width: 48rem) {
+    .wheel {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+
+  .wheel__stage {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-3);
+  }
+
+  .wheel__dial {
+    position: relative;
+    width: min(100%, 26rem, 52vh);
+    aspect-ratio: 1;
+  }
+
+  .wheel__canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .wheel[data-state='spinning'] .wheel__canvas {
+    cursor: progress;
+  }
+
+  .wheel__pointer {
+    position: absolute;
+    z-index: 1;
+    top: -6px;
+    left: 50%;
+    width: 2rem;
+    transform: translateX(-50%);
+    fill: var(--color-text);
+    stroke: var(--color-surface);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+  }
+
+  .wheel__flash {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: 50%;
+    max-width: 80%;
+    margin: 0;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
+    font-family: var(--font-display);
+    font-size: var(--font-size-xl);
+    font-weight: 700;
+    text-align: center;
+    overflow-wrap: anywhere;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .wheel__spin {
+    min-width: 14rem;
+  }
+
+  .wheel__result {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    text-align: center;
+  }
+
+  .wheel__winner {
+    max-width: 100%;
+    font-family: var(--font-display);
+    font-size: var(--font-size-xl);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .wheel__side {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .wheel__label-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .wheel__entries {
+    min-height: 10rem;
+    font-family: inherit;
+    line-height: 1.5;
+  }
+
+  .wheel__check {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  .wheel__check input {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .wheel__tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .wheel__notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .wheel__history ol {
+    margin: var(--space-1) 0;
+    padding-left: 1.5em;
+    overflow-wrap: anywhere;
+  }
+
+  .wheel__history {
+    display: grid;
+    justify-items: start;
+  }
+</style>
