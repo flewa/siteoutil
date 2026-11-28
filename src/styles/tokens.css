@@ -72,6 +72,11 @@
   --color-focus: var(--ref-cobalt-500);
   --color-error: var(--ref-red-700);
   --color-success: var(--ref-green-700);
+  /* Fond des zones vidéo (même teinte foncée dans les deux thèmes) et texte posé dessus. */
+  --color-media-bg: var(--ref-slate-900);
+  --color-on-media: var(--ref-slate-200-dark);
+  /* Anneau de focus sur fond vidéo foncé : le bleu standard n'y atteint pas 3:1. */
+  --color-focus-on-media: var(--ref-cobalt-300);
 
   /* Couleurs de catégorie : fond de touche + bord inférieur. Texte blanc ≥ 4.5:1 sur chaque fond. */
   --cat-hardware: var(--ref-cobalt-500);

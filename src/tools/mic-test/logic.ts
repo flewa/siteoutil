@@ -74,16 +74,7 @@ export class LevelMonitor {
   }
 }
 
-export type MicError = 'denied' | 'nodevice' | 'busy' | 'unknown';
-
-/** Traduit l'erreur de getUserMedia en cas que l'on sait expliquer à l'utilisateur. */
-export function micErrorKind(error: unknown): MicError {
-  const name = (error as { name?: string } | null)?.name ?? '';
-  if (name === 'NotAllowedError' || name === 'SecurityError' || name === 'PermissionDeniedError') return 'denied';
-  if (name === 'NotFoundError' || name === 'OverconstrainedError' || name === 'DevicesNotFoundError') return 'nodevice';
-  if (name === 'NotReadableError' || name === 'TrackStartError' || name === 'AbortError') return 'busy';
-  return 'unknown';
-}
+export { mediaErrorKind as micErrorKind, type MediaError as MicError } from '~/lib/client/media';
 
 /** Premier format d'enregistrement pris en charge (Safari ne sait pas faire de WebM). */
 export function pickMimeType(isSupported: (type: string) => boolean): string | undefined {

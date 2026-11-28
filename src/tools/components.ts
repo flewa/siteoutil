@@ -6,9 +6,11 @@
 import KeyboardTestTool from './keyboard-test/KeyboardTestTool.astro';
 import MicTestTool from './mic-test/MicTestTool.astro';
 import QrCodeTool from './qr-code/QrCodeTool.astro';
+import WebcamTestTool from './webcam-test/WebcamTestTool.astro';
 
 export const TOOL_COMPONENTS: Record<string, (props: any) => any> = {
   'keyboard-test': KeyboardTestTool,
   'mic-test': MicTestTool,
   'qr-code-generator': QrCodeTool,
+  'webcam-test': WebcamTestTool,
 };

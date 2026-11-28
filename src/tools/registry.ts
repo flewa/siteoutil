@@ -56,7 +56,7 @@ export const TOOLS: Tool[] = [
     related: ['webcam-test', 'keyboard-test', 'virtual-piano'],
   },
   {
-    id: 'webcam-test', category: 'hardware', icon: 'webcam', schemaType: 'WebApplication', status: 'planned', permissions: 'camera',
+    id: 'webcam-test', category: 'hardware', icon: 'webcam', schemaType: 'WebApplication', status: 'live', permissions: 'camera',
     slug: { en: 'webcam-test', fr: 'test-webcam' },
     name: { en: 'Webcam test', fr: 'Test de webcam' },
     summary: { en: 'See your camera image, resolution and frame rate.', fr: 'Voyez l’image de votre caméra, sa résolution et sa fluidité.' },
