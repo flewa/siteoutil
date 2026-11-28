@@ -45,7 +45,35 @@ scp deploy\nginx\benchbenchtool-headers.conf root@IP:/etc/nginx/
 
 Puis, sur le serveur : `nginx -t` doit répondre « syntax is ok » et « test is successful », puis `systemctl reload nginx`.
 
-## 4. Envoyer le site (à chaque mise à jour)
+## 4. Mettre le site en ligne (à chaque mise à jour)
+
+### Méthode conseillée : le serveur récupère le code sur GitHub
+
+Une fois (sur le serveur) : installer git et Node.js 24 (le site demande Node 22.23 ou plus récent ; on prend la version officielle
+de nodejs.org, vérifiée par sa somme de contrôle).
+
+```sh
+dnf -y install git tar xz
+cd /tmp
+curl -fsSLO https://nodejs.org/dist/latest-v24.x/SHASUMS256.txt
+FILE=$(grep 'linux-x64.tar.xz' SHASUMS256.txt | awk '{print $2}')
+curl -fsSLO "https://nodejs.org/dist/latest-v24.x/$FILE"
+sha256sum -c --ignore-missing SHASUMS256.txt
+tar -xJf "$FILE" -C /usr/local --strip-components=1
+node -v
+```
+
+Puis, à chaque mise à jour du site (sur le serveur) :
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/flewa/siteoutil/main/deploy/update.sh | bash
+```
+
+Le script (`deploy/update.sh`) récupère la dernière version de la branche `main`, installe les dépendances, construit le site et remplace
+la version en ligne d'un coup.
+
+### Autre méthode : envoyer depuis le PC
+
 
 Depuis le PC, à la racine du projet :
 
