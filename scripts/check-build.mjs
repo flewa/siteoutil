@@ -72,13 +72,11 @@ for (const { file, html } of pages) {
 
   if (!/<script type="application\/ld\+json">/.test(html)) err('JSON-LD manquant');
 
-  // Pages d'outil : 3 outils proches. Tant qu'un outil proche n'est pas en ligne, sa carte n'est pas un lien.
+  // Pages d'outil : 3 liens vers des outils proches en ligne (un outil prévu est remplacé jusqu'à sa sortie).
   if (html.includes('id="tool"')) {
     const related = html.match(/aria-labelledby="related-title"[\s\S]*?<\/section>/)?.[0] ?? '';
-    const cards = related.match(/class="tool-card[" ]/g) ?? [];
     const links = related.match(/<a [^>]*class="tool-card"/g) ?? [];
-    if (cards.length !== 3) err(`${cards.length} outils proches (il en faut 3)`);
-    else if (links.length < 3) warnings.push(`${file} : ${3 - links.length} outil(s) proche(s) pas encore en ligne (pas de lien)`);
+    if (links.length !== 3) err(`${links.length} liens vers des outils proches (il en faut 3)`);
   }
 
   // Typographie française : pas d'espace sécable avant : ; ? ! dans le texte visible.

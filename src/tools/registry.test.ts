@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LOCALES } from '~/i18n/config';
-import { CATEGORIES, TOOLS } from './registry';
+import { CATEGORIES, TOOLS, getRelatedTools, type Tool } from './registry';
 
 describe('registre des outils', () => {
   it('a des ids uniques', () => {
@@ -35,5 +35,34 @@ describe('registre des outils', () => {
         expect(tool.summary[l], `${tool.id} ${l}`).toBeTruthy();
       }
     }
+  });
+
+  it('affiche toujours 3 outils proches en ligne, distincts et différents de l’outil', () => {
+    for (const tool of TOOLS.filter((t) => t.status === 'live')) {
+      const related = getRelatedTools(tool);
+      expect(related.map((t) => t.status), tool.id).toEqual(['live', 'live', 'live']);
+      expect(new Set(related).size, tool.id).toBe(3);
+      expect(related, tool.id).not.toContain(tool);
+    }
+  });
+
+  it('garde les outils proches choisis quand ils sont en ligne, et remplace les autres par des voisins', () => {
+    const t = (id: string, category: Tool['category'], status: Tool['status'], related: string[]): Tool => ({
+      id, category, status, related: related as Tool['related'], icon: 'x', schemaType: 'WebApplication',
+      slug: { en: id, fr: id }, name: { en: id, fr: id }, summary: { en: id, fr: id },
+    });
+    const tools = [
+      t('a', 'games', 'live', ['b', 'c', 'd']),
+      t('b', 'games', 'live', ['a', 'c', 'd']),
+      t('c', 'games', 'planned', ['e', 'a', 'b']),
+      t('d', 'images', 'planned', ['a', 'b', 'c']),
+      t('e', 'text', 'live', ['a', 'b', 'f']),
+      t('f', 'gaming', 'live', ['a', 'b', 'e']),
+    ];
+    // b reste ; c et d (prévus) sont remplacés par f puis e, des catégories voisines de « games » (gaming, puis text).
+    expect(getRelatedTools(tools[0]!, tools).map((x) => x.id)).toEqual(['b', 'f', 'e']);
+    // Quand c sort, il reprend sa place.
+    tools[2] = { ...tools[2]!, status: 'live' };
+    expect(getRelatedTools(tools[0]!, tools).map((x) => x.id)).toEqual(['b', 'c', 'f']);
   });
 });

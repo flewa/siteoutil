@@ -227,6 +227,36 @@ export function getToolBySlug(locale: Locale, slug: string): Tool | undefined {
   return TOOLS.find((t) => t.slug[locale] === slug);
 }
 
-export function getRelatedTools(tool: Tool): Tool[] {
-  return tool.related.map(getTool);
+/** Catégories voisines, pour remplacer un outil proche pas encore en ligne. */
+const NEAR_CATEGORIES: Record<CategoryId, CategoryId[]> = {
+  hardware: ['gaming'],
+  gaming: ['hardware', 'games'],
+  generators: ['text', 'images'],
+  text: ['gaming', 'generators'],
+  images: ['generators', 'text'],
+  games: ['gaming', 'text'],
+};
+
+/**
+ * Les 3 outils proches affichés (et liés) sur la page d'un outil. Un outil proche pas encore en ligne est remplacé,
+ * jusqu'à sa sortie, par un outil en ligne pris dans cet ordre : même catégorie que la page, catégories voisines,
+ * catégorie de l'outil prévu, outils proches de l'outil prévu, puis n'importe lequel.
+ */
+export function getRelatedTools(tool: Tool, tools: readonly Tool[] = TOOLS): Tool[] {
+  const find = (id: string) => tools.find((t) => t.id === id)!;
+  const live = tools.filter((t) => t.status === 'live');
+  const chosen: Tool[] = tool.related.map(find).filter((t) => t.status === 'live');
+  const free = (t: Tool) => t.id !== tool.id && !chosen.includes(t);
+  for (const planned of tool.related.map(find).filter((t) => t.status !== 'live')) {
+    const candidates = [
+      ...live.filter((t) => t.category === tool.category),
+      ...NEAR_CATEGORIES[tool.category].flatMap((c) => live.filter((t) => t.category === c)),
+      ...live.filter((t) => t.category === planned.category),
+      ...planned.related.map(find).filter((t) => t.status === 'live'),
+      ...live,
+    ];
+    const pick = candidates.find(free);
+    if (pick) chosen.push(pick);
+  }
+  return chosen;
 }

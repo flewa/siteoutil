@@ -34,7 +34,7 @@ les formats de l'outil (noms, tailles, rapports).
 - 6 éléments interactifs sur le premier écran mobile, 14 sur bureau (indice de Hick 3,91, dans la norme).
 - Note : la molette zoome quand le pointeur est sur l'aperçu (attendu d'un outil de recadrage) ; le reste de la page défile normalement.
 - Note : sur téléphone, glisser sur l'aperçu déplace la photo, pas la page (`touch-action: none`) ; l'aperçu occupe 42 % de l'écran au plus.
-- Note : les outils proches « Compteur de mots » et « Générateur de polices » ne sont pas encore en ligne : une seule carte est un lien pour l'instant.
+- Outils proches : « Compteur de mots » et « Générateur de polices » ne sont pas encore en ligne ; ils sont remplacés par des outils en ligne (Convertisseur, QR code, Roue) jusqu’à leur sortie (règle commune à tout le site, voir getRelatedTools).
 
 ## Accessibilité (WCAG 2.2 AA)
 Vérifié conforme : aperçu focusable (`role="group"`, nom et raccourcis via `aria-describedby`), flèches / + / − / 0 ; alternative au
