@@ -1,4 +1,6 @@
 import { announce } from '~/lib/client/announce';
+import { onHit } from '~/lib/client/hit-input';
+import { readStored as load, writeStored as save } from '~/lib/client/storage';
 import { CpsRun, DEFAULT_DURATION, LOCK_MS, TYPICAL, isDuration, parseBests, rate, updateBest, type Bests, type CpsResult, type Duration } from './logic';
 
 const BESTS_KEY = 'cps-test:bests';
@@ -6,23 +8,6 @@ const DURATION_KEY = 'cps-test:duration';
 
 /** idle : en attente du premier clic ; running : chrono lancé ; locked : fin, clics ignorés ; done : prêt à relancer. */
 type State = 'idle' | 'running' | 'locked' | 'done';
-
-function load(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function save(key: string, value: string | null): void {
-  try {
-    if (value === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, value);
-  } catch {
-    /* stockage indisponible : le record ne sera pas gardé */
-  }
-}
 
 export function initCpsTest(root: HTMLElement): void {
   const str = JSON.parse(root.dataset.strings ?? '{}') as Record<string, string>;
@@ -54,8 +39,6 @@ export function initCpsTest(root: HTMLElement): void {
   let endTimer = 0;
   let lockTimer = 0;
   let lastCps = 0;
-  /** Un appui clavier vient d'être compté : le « click » qu'il déclenche ne doit pas compter une 2e fois. */
-  let keyHit = false;
 
   const setText = (el: Element, text: string) => {
     if (el.textContent !== text) el.textContent = text;
@@ -109,34 +92,7 @@ export function initCpsTest(root: HTMLElement): void {
     if (!reduceMotion.matches) area.animate([{ transform: 'scale(0.985)' }, { transform: 'none' }], { duration: 90 });
   }
 
-  // Souris : mousedown, émis pour chaque bouton (pointerdown ne l'est pas quand un autre bouton est encore enfoncé).
-  area.addEventListener('mousedown', (e) => {
-    // Le clic du milieu ne doit pas lancer le défilement automatique.
-    if (e.button === 1) e.preventDefault();
-    hit();
-  });
-  // Doigt et stylet : pointerdown ; preventDefault supprime le mousedown d'émulation qui suivrait.
-  area.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse') return;
-    e.preventDefault();
-    hit();
-  });
-  area.addEventListener('contextmenu', (e) => e.preventDefault());
-  area.addEventListener('keydown', (e) => {
-    if (e.key !== ' ' && e.key !== 'Enter') return;
-    keyHit = true;
-    if (!e.repeat) hit();
-  });
-  area.addEventListener('keyup', (e) => {
-    if (e.key === ' ' || e.key === 'Enter') setTimeout(() => (keyHit = false), 0);
-  });
-  // Touche relâchée ailleurs (le focus est parti) : le keyup ne viendra jamais ici.
-  area.addEventListener('blur', () => (keyHit = false));
-  // Clic sans pointeur ni touche (ex. activation par un lecteur d'écran) : detail vaut 0.
-  area.addEventListener('click', (e) => {
-    if (e.detail !== 0 || keyHit) return;
-    hit();
-  });
+  onHit(area, hit);
 
   /* ---------------- Fin ---------------- */
   function finish() {

@@ -9,6 +9,7 @@ import GamepadTestTool from './gamepad-test/GamepadTestTool.astro';
 import KeyboardTestTool from './keyboard-test/KeyboardTestTool.astro';
 import MicTestTool from './mic-test/MicTestTool.astro';
 import QrCodeTool from './qr-code/QrCodeTool.astro';
+import ReactionTimeTool from './reaction-time-test/ReactionTimeTool.astro';
 import WebcamTestTool from './webcam-test/WebcamTestTool.astro';
 
 export const TOOL_COMPONENTS: Record<string, (props: any) => any> = {
@@ -18,5 +19,6 @@ export const TOOL_COMPONENTS: Record<string, (props: any) => any> = {
   'keyboard-test': KeyboardTestTool,
   'mic-test': MicTestTool,
   'qr-code-generator': QrCodeTool,
+  'reaction-time-test': ReactionTimeTool,
   'webcam-test': WebcamTestTool,
 };

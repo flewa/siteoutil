@@ -78,6 +78,9 @@
   /* Anneau de focus sur fond vidéo foncé : le bleu standard n'y atteint pas 3:1. */
   --color-focus-on-media: var(--ref-cobalt-300);
   --color-on-media-strong: var(--ref-white);
+  /* Signal « go » des tests de réaction : très clair, pour trancher en luminosité avec le fond média (pas seulement en teinte). */
+  --color-signal-go: var(--ref-green-300);
+  --color-on-signal-go: var(--ref-ink);
 
   /* Couleurs de catégorie : fond de touche + bord inférieur. Texte blanc ≥ 4.5:1 sur chaque fond. */
   --cat-hardware: var(--ref-cobalt-500);

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoA11yViolations, expectNoHorizontalOverflow, expectTargetSizes } from './helpers';
+import { expectNoA11yViolations, expectNoHorizontalOverflow, expectTargetSizes, frozenClock } from './helpers';
 
 const EN = '/en/cps-test/';
 const FR = '/fr/test-cps/';
@@ -7,13 +7,6 @@ const FR = '/fr/test-cps/';
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('lang-suggest-dismissed', '1'));
 });
-
-/** Horloge simulée et arrêtée : seul runFor fait avancer le temps (sinon le temps réel des clics s'ajoute). */
-async function frozenClock(page: Page, url: string) {
-  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
-  await page.goto(url);
-  await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'));
-}
 
 const area = (page: Page) => page.locator('[data-cps-area]');
 const stat = (page: Page, name: string) => page.locator(`[data-stat="${name}"]`);

@@ -85,7 +85,7 @@ export const TOOLS: Tool[] = [
     related: ['reaction-time-test', 'aim-trainer', 'keyboard-test'],
   },
   {
-    id: 'reaction-time-test', category: 'gaming', icon: 'timer', schemaType: 'WebApplication', status: 'planned',
+    id: 'reaction-time-test', category: 'gaming', icon: 'timer', schemaType: 'WebApplication', status: 'live',
     slug: { en: 'reaction-time-test', fr: 'test-temps-de-reaction' },
     name: { en: 'Reaction time test', fr: 'Test de temps de réaction' },
     summary: { en: 'Click as soon as the screen changes color, in milliseconds.', fr: 'Cliquez dès que l’écran change de couleur, mesuré en millisecondes.' },

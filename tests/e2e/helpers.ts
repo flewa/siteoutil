@@ -35,3 +35,13 @@ export async function expectTargetSizes(page: Page) {
   });
   expect(small, small.join('\n')).toEqual([]);
 }
+
+/**
+ * Ouvre `url` avec une horloge simulée et arrêtée : seul `page.clock.runFor` fait avancer le temps
+ * (sinon le temps réel passé entre deux actions s'ajoute). axe et les annonces (rAF) ont besoin de runFor ou d'une horloge réelle.
+ */
+export async function frozenClock(page: Page, url: string) {
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
+  await page.goto(url);
+  await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'));
+}

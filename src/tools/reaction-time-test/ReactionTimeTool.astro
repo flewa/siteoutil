@@ -1,0 +1,203 @@
+---
+import type { Locale } from '~/i18n/config';
+import Icon from '~/components/Icon.astro';
+import { ATTEMPTS } from './logic';
+import { REACTION_STRINGS } from './strings';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = REACTION_STRINGS[locale];
+---
+
+<div class="rt" data-rt data-state="idle" data-strings={JSON.stringify(s)}>
+  <dl class="rt__stats">
+    <div><dt>{s['stat.attempt']}</dt><dd data-stat="attempt">{`1 / ${ATTEMPTS}`}</dd></div>
+    <div><dt>{s['stat.last']}</dt><dd data-stat="last">—</dd></div>
+    <div><dt>{s['stat.average']}</dt><dd data-stat="average">—</dd></div>
+  </dl>
+
+  <button class="rt__stage" type="button" data-rt-stage aria-describedby="rt-hint">
+    <Icon name="zap" />
+    <span class="rt__big" data-rt-big>{s.start}</span>
+    <span class="rt__sub" data-rt-sub></span>
+  </button>
+  <p class="field__hint" id="rt-hint">{s.startHint}</p>
+
+  <div class="rt__result" data-rt-result hidden>
+    <p class="rt__score" data-rt-score></p>
+    <p data-rt-rating></p>
+    <p class="rt__best" data-rt-best></p>
+    <dl class="rt__lines">
+      <div><dt>{s['line.median']}</dt><dd data-rt-median></dd></div>
+      <div><dt>{s['line.best']}</dt><dd data-rt-fastest></dd></div>
+      <div><dt>{s['line.worst']}</dt><dd data-rt-slowest></dd></div>
+    </dl>
+    <p class="field__label" id="rt-attempts">{s.attempts}</p>
+    <ol class="rt__attempts" aria-labelledby="rt-attempts" data-rt-attempts></ol>
+  </div>
+  <button class="btn btn--quiet rt__clear" type="button" data-rt-clear hidden><Icon name="trash-2" />{s.clearBest}</button>
+</div>
+
+<script>
+  import { initReactionTest } from './client';
+
+  document.querySelectorAll<HTMLElement>('[data-rt]').forEach(initReactionTest);
+</script>
+
+<style>
+  .rt {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .rt__stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .rt__stats > div {
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+  }
+
+  .rt__stats dt,
+  .rt__lines dt {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .rt__stats dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* La zone de réaction. Attente : fond foncé ; signal : vert très clair. Le texte change aussi. */
+  .rt__stage {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: var(--space-2);
+    min-height: clamp(11rem, 36vh, 20rem);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border-strong);
+    border-bottom-width: 6px;
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+  }
+
+  .rt__stage :global(svg) {
+    width: 2rem;
+    height: 2rem;
+    color: var(--cat-gaming);
+  }
+
+  .rt[data-state='waiting'] .rt__stage {
+    background: var(--color-media-bg);
+    border-color: var(--color-media-bg);
+    color: var(--color-on-media-strong);
+  }
+
+  .rt[data-state='go'] .rt__stage {
+    background: var(--color-signal-go);
+    border-color: var(--color-signal-go);
+    color: var(--color-on-signal-go);
+  }
+
+  .rt[data-state='waiting'] .rt__stage :global(svg),
+  .rt[data-state='go'] .rt__stage :global(svg) {
+    display: none;
+  }
+
+  .rt[data-state='tooSoon'] .rt__big {
+    color: var(--color-error);
+  }
+
+  .rt__big {
+    font-family: var(--font-display);
+    font-size: var(--font-size-xl);
+    font-weight: 700;
+    line-height: var(--line-height-tight);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rt[data-state='go'] .rt__big,
+  .rt[data-state='recorded'] .rt__big {
+    font-size: clamp(2.5rem, 2rem + 4vw, 4rem);
+  }
+
+  .rt__sub:empty {
+    display: none;
+  }
+
+  .rt__sub {
+    font-weight: 600;
+  }
+
+  .rt__result {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--panel-padding);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+  }
+
+  .rt__score {
+    font-family: var(--font-display);
+    font-size: var(--font-size-xl);
+    font-weight: 700;
+  }
+
+  .rt__best {
+    font-weight: 600;
+  }
+
+  .rt__lines {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    margin: 0;
+  }
+
+  .rt__lines dd {
+    margin: 0;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rt__attempts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rt__attempts :global(li) {
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+  }
+
+  .rt__clear {
+    justify-self: start;
+  }
+</style>
