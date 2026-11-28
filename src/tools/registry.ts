@@ -148,7 +148,7 @@ export const TOOLS: Tool[] = [
   },
   // 9. Redimensionnement
   {
-    id: 'image-resizer', category: 'images', icon: 'crop', schemaType: 'WebApplication', status: 'planned',
+    id: 'image-resizer', category: 'images', icon: 'crop', schemaType: 'WebApplication', status: 'live',
     slug: { en: 'social-media-image-resizer', fr: 'redimensionner-image-reseaux-sociaux' },
     name: { en: 'Social media image resizer', fr: 'Redimensionner une image pour les réseaux' },
     summary: { en: 'Crop an image to the exact size each network expects.', fr: 'Recadrez une image au format exact de chaque réseau social.' },

@@ -1,0 +1,389 @@
+---
+import type { Locale } from '~/i18n/config';
+import FileDrop from '~/components/FileDrop.astro';
+import Icon from '~/components/Icon.astro';
+import { ACCEPT } from '~/lib/image-format';
+import { MAX_SIDE, MIN_SIDE, ratioLabel } from './logic';
+import { CUSTOM, DEFAULT_PRESET, NETWORK_NAMES, NETWORKS, presetById, presetsOf } from './presets';
+import { RESIZER_STRINGS } from './strings';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = RESIZER_STRINGS[locale];
+const fmt = (key: keyof typeof s, vars: Record<string, string | number>) =>
+  s[key].replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''));
+const preset = presetById(DEFAULT_PRESET)!;
+const BACKGROUNDS = ['blur', 'white', 'black', 'color'] as const;
+---
+
+<div class="rsz" data-rsz data-locale={locale} data-strings={JSON.stringify(s)}>
+  <div class="rsz__presets">
+    <div class="field">
+      <label class="field__label" for="rsz-network">{s.networkLabel}</label>
+      <select class="input" id="rsz-network" data-rsz-network>
+        {NETWORKS.map((n) => <option value={n} selected={n === preset.network}>{NETWORK_NAMES[n]}</option>)}
+        <option value={CUSTOM}>{s.custom}</option>
+      </select>
+    </div>
+    <div class="field rsz__format" data-rsz-format-field>
+      <label class="field__label" for="rsz-format">{s.formatLabel}</label>
+      <select class="input" id="rsz-format" data-rsz-format>
+        {presetsOf(preset.network).map((p) => (
+          <option value={p.id} selected={p.id === preset.id}>{fmt('option', { name: s[`preset.${p.id}` as keyof typeof s], w: p.w, h: p.h })}</option>
+        ))}
+      </select>
+    </div>
+    <div class="rsz__custom" data-rsz-custom hidden>
+      <div class="field">
+        <label class="field__label" for="rsz-w">{s.width}</label>
+        <input class="input" id="rsz-w" type="number" inputmode="numeric" min={MIN_SIDE} max={MAX_SIDE} step="1" value="1080" aria-describedby="rsz-side-hint" data-rsz-w />
+      </div>
+      <div class="field">
+        <label class="field__label" for="rsz-h">{s.height}</label>
+        <input class="input" id="rsz-h" type="number" inputmode="numeric" min={MIN_SIDE} max={MAX_SIDE} step="1" value="1080" aria-describedby="rsz-side-hint" data-rsz-h />
+      </div>
+      <p class="field__hint rsz__side-hint" id="rsz-side-hint">{s.sideHint}</p>
+    </div>
+    <p class="rsz__size" data-rsz-size>{fmt('sizeInfo', { w: preset.w, h: preset.h, ratio: ratioLabel(preset.w, preset.h, locale) })}</p>
+  </div>
+
+  <div class="rsz__msgs">
+    <p class="field__error" role="alert" data-rsz-error></p>
+    <p class="field__hint" data-rsz-status></p>
+  </div>
+
+  <div class="rsz__drop" data-rsz-drop>
+    <FileDrop locale={locale} id="rsz-file" accept={ACCEPT} formatsLabel={s.formats} />
+  </div>
+
+  <div class="rsz__stage" tabindex="0" role="group" aria-label={s.stageLabel} aria-describedby="rsz-stage-hint" data-rsz-stage hidden>
+    <canvas aria-hidden="true" data-rsz-canvas></canvas>
+  </div>
+
+  <div class="rsz__primary" data-rsz-panel hidden>
+    <div class="rsz__row">
+      <button class="btn btn--primary" type="button" data-rsz-download><Icon name="download" /><span data-rsz-download-label></span></button>
+      <button class="btn btn--quiet" type="button" data-rsz-change><Icon name="image" />{s.change}</button>
+    </div>
+    <p class="rsz__result" data-rsz-result></p>
+    <div class="field">
+      <div class="rsz__head">
+        <label class="field__label" for="rsz-zoom">{s.zoom}</label>
+        <output class="field__label" for="rsz-zoom" aria-hidden="true" data-rsz-zoom-out></output>
+      </div>
+      <input class="rsz__range" id="rsz-zoom" type="range" min="25" max="400" step="1" value="100" data-rsz-zoom />
+    </div>
+    <div class="rsz__row">
+      <button class="btn" type="button" data-rsz-fill><Icon name="maximize" />{s.fill}</button>
+      <button class="btn" type="button" data-rsz-fit><Icon name="minimize" />{s.fit}</button>
+    </div>
+  </div>
+
+  <div class="rsz__meta" data-rsz-meta hidden>
+    <p class="field__hint" data-rsz-used></p>
+    <p class="rsz__warn" data-rsz-warn></p>
+    <p class="field__hint" data-rsz-legend></p>
+    <p class="field__hint" id="rsz-stage-hint">{s.stageHint}</p>
+  </div>
+
+  <div class="rsz__secondary" data-rsz-panel hidden>
+    {(['x', 'y'] as const).map((axis) => (
+      <div class="field">
+        <div class="rsz__head">
+          <label class="field__label" for={`rsz-pos-${axis}`}>{axis === 'x' ? s.posX : s.posY}</label>
+          <output class="field__label" for={`rsz-pos-${axis}`} aria-hidden="true" data-rsz-pos-out={axis}></output>
+        </div>
+        <input class="rsz__range" id={`rsz-pos-${axis}`} type="range" min="0" max="100" step="1" value="50" data-rsz-pos={axis} />
+      </div>
+    ))}
+
+    <div class="rsz__bg">
+      <div class="field">
+        <label class="field__label" for="rsz-bg">{s.background}</label>
+        <select class="input" id="rsz-bg" aria-describedby="rsz-bg-hint" data-rsz-bg>
+          {BACKGROUNDS.map((b) => <option value={b}>{s[`bg.${b}`]}</option>)}
+        </select>
+      </div>
+      <div class="field" data-rsz-color-field hidden>
+        <label class="field__label" for="rsz-color">{s.bgColor}</label>
+        <input class="rsz__color" id="rsz-color" type="color" value="#ffffff" data-rsz-color />
+      </div>
+      <p class="field__hint rsz__bg-hint" id="rsz-bg-hint">{s.bgHint}</p>
+    </div>
+
+    <fieldset class="rsz__types">
+      <legend class="field__label">{s.fileType}</legend>
+      <div class="rsz__seg">
+        {(['jpeg', 'png'] as const).map((t) => (
+          <label class="rsz__opt">
+            <input class="visually-hidden" type="radio" name="rsz-type" value={t} checked={t === 'jpeg'} aria-describedby="rsz-type-hint" />
+            <span>{s[`type.${t}`]}</span>
+          </label>
+        ))}
+      </div>
+      <p class="field__hint" id="rsz-type-hint" data-rsz-type-hint>{s['typeHint.jpeg']}</p>
+    </fieldset>
+
+    <label class="rsz__check">
+      <input type="checkbox" checked data-rsz-guides />
+      <span>{s.guides}</span>
+    </label>
+  </div>
+
+  <p class="field__hint rsz__privacy"><Icon name="shield-check" />{s.privacy}</p>
+</div>
+
+<script>
+  import { initImageResizer } from './client';
+
+  document.querySelectorAll<HTMLElement>('[data-rsz]').forEach(initImageResizer);
+</script>
+
+<style>
+  .rsz {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Bureau : aperçu à gauche, réglages à droite. Sur téléphone, tout suit l'ordre du document. */
+  @media (min-width: 48rem) {
+    .rsz__presets { grid-area: presets; }
+    .rsz__msgs { grid-area: msgs; }
+    .rsz__stage { grid-area: stage; }
+    .rsz__primary { grid-area: primary; }
+    .rsz__meta { grid-area: meta; }
+    .rsz__secondary { grid-area: secondary; }
+    .rsz__privacy { grid-area: privacy; }
+
+    .rsz.has-image {
+      grid-template-columns: minmax(0, 1fr) 17rem;
+      column-gap: var(--space-6);
+      grid-template-rows: auto auto auto auto 1fr auto;
+      grid-template-areas:
+        'presets presets'
+        'msgs msgs'
+        'stage primary'
+        'stage secondary'
+        'meta secondary'
+        'privacy privacy';
+    }
+  }
+
+  .rsz__msgs p:empty,
+  .rsz__msgs:not(:has(p:not(:empty))) {
+    display: none;
+  }
+
+  .rsz__presets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .rsz__presets > .field {
+    flex: 1 1 9rem;
+  }
+
+  .rsz__format {
+    flex-grow: 2 !important;
+    min-width: min(100%, 15rem);
+  }
+
+  /* Téléphone : libellé à côté de la liste, pour garder l'aperçu et le bouton Télécharger dans l'écran. */
+  @media (max-width: 47.99rem) {
+    .rsz__presets > .field {
+      flex-basis: 100%;
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+      align-items: center;
+      column-gap: var(--space-2);
+    }
+  }
+
+  .rsz__custom {
+    flex: 2 1 15rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-1) var(--space-3);
+  }
+
+  .rsz__side-hint {
+    grid-column: 1 / -1;
+  }
+
+  .rsz__size {
+    flex: 1 0 100%;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rsz__stage {
+    position: relative;
+    height: 18rem;
+    border-radius: var(--radius-panel);
+    background: var(--color-media-bg);
+    overflow: hidden;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+  }
+
+  .rsz__stage.is-dragging {
+    cursor: grabbing;
+  }
+
+  .rsz__stage:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .rsz__stage canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  .rsz__primary,
+  .rsz__secondary,
+  .rsz__meta {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+
+  .rsz__meta {
+    gap: var(--space-1);
+  }
+
+  .rsz__head {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .rsz__head output {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rsz__range {
+    width: 100%;
+    min-height: 32px;
+    accent-color: var(--color-action);
+  }
+
+  .rsz__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .rsz__row .btn {
+    flex: 1 1 auto;
+  }
+
+  .rsz__result:empty,
+  .rsz__warn:empty {
+    display: none;
+  }
+
+  .rsz__result {
+    font-size: var(--font-size-sm);
+  }
+
+  .rsz__warn {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-error);
+  }
+
+  .rsz__bg {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-1) var(--space-3);
+  }
+
+  .rsz__bg > .field:first-child {
+    flex: 1 1 8rem;
+  }
+
+  .rsz__bg-hint {
+    flex: 1 0 100%;
+  }
+
+  .rsz__color {
+    width: 3.5rem;
+    height: 44px;
+    padding: 2px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    cursor: pointer;
+  }
+
+  .rsz__types {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .rsz__seg {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-1);
+  }
+
+  .rsz__opt {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .rsz__opt:has(input:checked) {
+    background: var(--color-action);
+    border-color: var(--color-action-edge);
+    color: var(--color-on-action);
+  }
+
+  .rsz__opt:has(input:focus-visible) {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .rsz__check {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  .rsz__check input {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .rsz__privacy {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .rsz__privacy :global(svg) {
+    flex: none;
+    width: 1.1em;
+    height: 1.1em;
+  }
+</style>

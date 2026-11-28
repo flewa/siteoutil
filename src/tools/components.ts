@@ -7,6 +7,7 @@ import CpsTestTool from './cps-test/CpsTestTool.astro';
 import DeadPixelTool from './dead-pixel-test/DeadPixelTool.astro';
 import GamepadTestTool from './gamepad-test/GamepadTestTool.astro';
 import ImageConverterTool from './image-converter/ImageConverterTool.astro';
+import ImageResizerTool from './image-resizer/ImageResizerTool.astro';
 import KeyboardTestTool from './keyboard-test/KeyboardTestTool.astro';
 import MicTestTool from './mic-test/MicTestTool.astro';
 import QrCodeTool from './qr-code/QrCodeTool.astro';
@@ -21,6 +22,7 @@ export const TOOL_COMPONENTS: Record<string, (props: any) => any> = {
   'dead-pixel-test': DeadPixelTool,
   'gamepad-test': GamepadTestTool,
   'image-converter': ImageConverterTool,
+  'image-resizer': ImageResizerTool,
   'keyboard-test': KeyboardTestTool,
   'mic-test': MicTestTool,
   'qr-code-generator': QrCodeTool,

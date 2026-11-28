@@ -1,5 +1,6 @@
 import { zipSync } from 'fflate';
 import { announce } from '~/lib/client/announce';
+import { DecodeError, decodeImage, sniffFormat } from '~/lib/client/decode-image';
 import { downloadBlob } from '~/lib/client/download';
 import { readStored, writeStored } from '~/lib/client/storage';
 import {
@@ -7,7 +8,6 @@ import {
   MAX_PIXELS,
   OUTPUT_MIME,
   clampQuality,
-  detectFormat,
   formatBytes,
   outputName,
   sizeChange,
@@ -17,7 +17,6 @@ import {
 } from './logic';
 
 const SETTINGS_KEY = 'image-converter:settings';
-const WORKER_URL = '/workers/heic-decoder.js';
 
 type State = 'waiting' | 'working' | 'done' | 'error';
 type ErrorKind = 'unknown' | 'decode' | 'tooLarge' | 'heic' | 'encode';
@@ -41,65 +40,14 @@ interface Item {
   format?: InputFormat | null;
 }
 
-/* ---------------- Décodeur HEIC (worker chargé à la demande) ---------------- */
-let worker: Worker | null = null;
-let nextRequest = 0;
-const pending = new Map<number, { resolve: (d: ImageData) => void; reject: (e: Error) => void }>();
-
-function heicWorker(): Worker {
-  if (worker) return worker;
-  worker = new Worker(WORKER_URL);
-  worker.onmessage = (e: MessageEvent<{ id: number; width?: number; height?: number; data?: ArrayBuffer; error?: string }>) => {
-    const { id, width, height, data, error } = e.data;
-    const p = pending.get(id);
-    if (!p) return;
-    pending.delete(id);
-    if (error || !data || !width || !height) {
-      p.reject(new ConvertError('decode'));
-      // Un fichier abîmé peut laisser le module WebAssembly hors d'usage : le fichier suivant aura un worker neuf.
-      if (pending.size === 0) {
-        worker?.terminate();
-        worker = null;
-      }
-    } else {
-      p.resolve(new ImageData(new Uint8ClampedArray(data), width, height));
-    }
-  };
-  worker.onerror = () => {
-    // Script ou WebAssembly introuvable : toutes les demandes en cours échouent, on réessaiera au prochain fichier.
-    for (const p of pending.values()) p.reject(new ConvertError('heic'));
-    pending.clear();
-    worker?.terminate();
-    worker = null;
-  };
-  return worker;
-}
-
-async function decodeWithLibheif(file: File): Promise<ImageData> {
-  const buffer = await file.arrayBuffer();
-  return new Promise((resolve, reject) => {
-    const id = ++nextRequest;
-    pending.set(id, { resolve, reject });
-    heicWorker().postMessage({ id, buffer }, [buffer]);
-  });
-}
-
 /* ---------------- Conversion ---------------- */
 async function decode(item: Item, onHeic: () => void): Promise<ImageBitmap> {
-  if (item.format === undefined) {
-    item.format = detectFormat(new Uint8Array(await item.file.slice(0, 64).arrayBuffer()));
-  }
-  const format = item.format;
-  if (!format) throw new ConvertError('unknown');
+  if (item.format === undefined) item.format = await sniffFormat(item.file);
   try {
-    // Le navigateur lit lui-même la plupart des formats (et le HEIC sur Safari), orientation de la photo comprise.
-    return await createImageBitmap(item.file, { imageOrientation: 'from-image' });
-  } catch {
-    if (format !== 'heic' && format !== 'avif') throw new ConvertError('decode');
+    return await decodeImage(item.file, item.format, onHeic);
+  } catch (err) {
+    throw new ConvertError(err instanceof DecodeError ? err.kind : 'decode');
   }
-  onHeic();
-  const data = await decodeWithLibheif(item.file);
-  return createImageBitmap(data);
 }
 
 async function encode(bitmap: ImageBitmap, format: OutputFormat, quality: number): Promise<Blob> {
