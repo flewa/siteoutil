@@ -111,3 +111,35 @@ for (const path of [EN, '/fr/test-manette/']) {
     await expectTargetSizes(page);
   });
 }
+
+test('chaque nouveau bouton est annoncé aux lecteurs d’écran', async ({ page }) => {
+  await fakePad(page);
+  await page.goto(EN);
+  await page.evaluate(() => (window as any).__connect());
+  await press(page, 3);
+  await expect(page.locator('#announcer')).toHaveText('Y works. 1 of 17 buttons tested.');
+});
+
+test('manette non standard : prévenue, valeurs brutes disponibles', async ({ page }) => {
+  await fakePad(page, 'Generic USB Joystick (Vendor: 0079 Product: 0006)');
+  await page.goto(EN);
+  await page.evaluate(() => {
+    (window as any).__pad.mapping = '';
+    (window as any).__connect();
+  });
+  await expect(page.getByRole('status')).toContainText('doesn’t use the standard layout');
+  await page.locator('.pad__raw summary').click();
+  await expect(page.locator('[data-pad-raw-axes] li').first()).toHaveText('Axis 0: 0.000');
+});
+
+test('déconnexion pendant la mesure de dérive : mesure annulée', async ({ page }) => {
+  await fakePad(page);
+  await page.clock.install();
+  await page.goto(EN);
+  await page.evaluate(() => (window as any).__connect());
+  await page.getByRole('button', { name: 'Measure stick drift' }).click();
+  await page.clock.runFor(4000);
+  await page.evaluate(() => (window as any).__disconnect());
+  await expect(page.locator('[data-pad-drift-out]')).toBeEmpty();
+  await expect(page.getByRole('button', { name: 'Measure stick drift' })).toHaveAttribute('aria-disabled', 'true');
+});

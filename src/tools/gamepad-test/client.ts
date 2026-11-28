@@ -1,3 +1,4 @@
+import { announce } from '~/lib/client/announce';
 import { buttonLabel, clampToCircle, detectFamily, measureDrift, standardButtonCount, type Family, type Point } from './logic';
 
 const STICK_TRAVEL = 18; // px dans le dessin (viewBox) entre le centre et le bord
@@ -37,6 +38,16 @@ export function initGamepadTest(root: HTMLElement): void {
   const setStat = (name: string, text: string) => setText($(`[data-stat="${name}"]`), text);
   const pct = (v: number) => fmt('percent', { v: Math.round(v * 100) });
   const xy = (p: Point) => `x ${p.x.toFixed(2)}, y ${p.y.toFixed(2)}`;
+
+  // Éléments du dessin, cherchés une seule fois (la boucle tourne 60 fois par seconde).
+  const btnEls = new Map<number, { g: Element; fill: SVGRectElement | null }>();
+  for (const g of svg.querySelectorAll('g[data-btn]')) {
+    btnEls.set(Number(g.getAttribute('data-btn')), { g, fill: g.querySelector<SVGRectElement>('[data-fill]') });
+  }
+  const stickEls = {
+    left: svg.querySelector<SVGCircleElement>('[data-stick="left"]'),
+    right: svg.querySelector<SVGCircleElement>('[data-stick="right"]'),
+  };
 
   const pads = () => [...(navigator.getGamepads?.() ?? [])].filter((g): g is Gamepad => g !== null);
 
@@ -91,20 +102,25 @@ export function initGamepadTest(root: HTMLElement): void {
     if (!g) return;
     const standard = g.mapping === 'standard';
 
+    const total = standard ? standardButtonCount(family, g.buttons.length) : g.buttons.length;
     g.buttons.forEach((b, i) => {
-      if (b.pressed) tested.add(i);
-      const el = svg.querySelector(`g[data-btn="${i}"]`);
+      if (b.pressed && !tested.has(i)) {
+        tested.add(i);
+        // Retour pour les lecteurs d'écran : le dessin, lui, est masqué.
+        const count = [...tested].filter((t) => t < total).length;
+        announce(fmt('announceButton', { label: buttonLabel(family, i), tested: count, total }));
+      }
+      const el = btnEls.get(i);
       if (!el) return;
-      el.classList.toggle('is-down', b.pressed);
-      el.classList.toggle('is-tested', tested.has(i));
-      const fill = el.querySelector<SVGRectElement>('[data-fill]');
-      if (fill) fill.style.transform = `scaleY(${b.value})`;
+      el.g.classList.toggle('is-down', b.pressed);
+      el.g.classList.toggle('is-tested', tested.has(i));
+      if (el.fill) el.fill.style.transform = `scaleY(${b.value})`;
     });
 
     const left = clampToCircle({ x: g.axes[0] ?? 0, y: g.axes[1] ?? 0 });
     const right = clampToCircle({ x: g.axes[2] ?? 0, y: g.axes[3] ?? 0 });
     for (const [name, p] of [['left', left], ['right', right]] as const) {
-      const dot = svg.querySelector<SVGCircleElement>(`[data-stick="${name}"]`);
+      const dot = stickEls[name];
       if (dot) dot.style.transform = `translate(${p.x * STICK_TRAVEL}px, ${p.y * STICK_TRAVEL}px)`;
     }
 
@@ -117,7 +133,6 @@ export function initGamepadTest(root: HTMLElement): void {
     // Le texte n'a pas besoin de 60 mises à jour par seconde.
     if (now - lastText > 100) {
       lastText = now;
-      const total = standard ? standardButtonCount(family, g.buttons.length) : g.buttons.length;
       setStat('buttons', `${[...tested].filter((i) => i < total).length} / ${total}`);
       setStat('left', xy(left));
       setStat('right', xy(right));

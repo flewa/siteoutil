@@ -29,6 +29,7 @@ const en = {
   percent: '{v}%',
   pressed: 'pressed',
   released: 'released',
+  announceButton: '{label} works. {tested} of {total} buttons tested.',
 };
 
 export type PadKey = keyof typeof en;
@@ -62,6 +63,7 @@ const fr: Record<PadKey, string> = {
   percent: '{v} %',
   pressed: 'appuyé',
   released: 'relâché',
+  announceButton: '{label} fonctionne. {tested} boutons testés sur {total}.',
 };
 
 export const PAD_STRINGS: Record<Locale, Record<PadKey, string>> = { en, fr };
