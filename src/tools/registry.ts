@@ -63,7 +63,7 @@ export const TOOLS: Tool[] = [
     related: ['mic-test', 'dead-pixel-test', 'qr-code-generator'],
   },
   {
-    id: 'dead-pixel-test', category: 'hardware', icon: 'monitor', schemaType: 'WebApplication', status: 'planned',
+    id: 'dead-pixel-test', category: 'hardware', icon: 'monitor', schemaType: 'WebApplication', status: 'live',
     slug: { en: 'dead-pixel-test', fr: 'test-pixels-morts' },
     name: { en: 'Dead pixel test', fr: 'Test de pixels morts' },
     summary: { en: 'Fill your screen with solid colors to spot stuck pixels.', fr: 'Affichez des couleurs unies pour repérer les pixels morts.' },

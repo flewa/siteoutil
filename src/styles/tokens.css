@@ -77,6 +77,7 @@
   --color-on-media: var(--ref-slate-200-dark);
   /* Anneau de focus sur fond vidéo foncé : le bleu standard n'y atteint pas 3:1. */
   --color-focus-on-media: var(--ref-cobalt-300);
+  --color-on-media-strong: var(--ref-white);
 
   /* Couleurs de catégorie : fond de touche + bord inférieur. Texte blanc ≥ 4.5:1 sur chaque fond. */
   --cat-hardware: var(--ref-cobalt-500);

@@ -1,0 +1,261 @@
+---
+import type { Locale } from '~/i18n/config';
+import Icon from '~/components/Icon.astro';
+import { TEST_COLORS } from './logic';
+import { PIX_STRINGS } from './strings';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = PIX_STRINGS[locale];
+---
+
+<div class="pix" data-pix data-strings={JSON.stringify(s)}>
+  <div class="pix__start">
+    <button class="btn btn--primary pix__go" type="button" data-pix-start>
+      <Icon name="monitor" />{s.start}
+    </button>
+    <p class="pix__hint">{s.startHint}</p>
+  </div>
+
+  <div class="pix__colors" role="group" aria-labelledby="pix-pick">
+    <p class="field__label" id="pix-pick">{s.pick}</p>
+    <ul>
+      {
+        TEST_COLORS.map((c, i) => (
+          <li>
+            <button class="btn pix__swatch" type="button" data-pix-color={i}>
+              <span class="pix__chip" style={`background:${c.hex}`} aria-hidden="true" />
+              {s[`color.${c.id}`]}
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <section class="pix__fixer" aria-labelledby="pix-fixer-title">
+    <p class="pix__fixer-title" id="pix-fixer-title">{s.fixerTitle}</p>
+    <p>{s.fixerText}</p>
+    <p class="pix__warning" id="pix-fixer-warning"><Icon name="triangle-alert" />{s.fixerWarning}</p>
+    <button class="btn" type="button" data-pix-fixer aria-describedby="pix-fixer-warning"><Icon name="zap" />{s.fixerStart}</button>
+  </section>
+
+  <!-- Écran plein : déplacé sous <body> à l'ouverture pour passer au-dessus de tout. -->
+  <div class="pix-overlay" role="dialog" aria-modal="true" tabindex="-1" data-pix-overlay hidden>
+    <div class="pix-bar" data-pix-bar>
+      <p class="pix-bar__hint"><span data-pix-overlay-hint></span> <span class="pix-bar__keys" data-pix-overlay-keys></span></p>
+      <span class="pix-bar__pos" data-pix-pos aria-live="polite" aria-atomic="true"></span>
+      <div class="pix-bar__buttons">
+        <button class="pix-bar__btn" type="button" data-pix-prev><Icon name="chevron-left" /><span class="visually-hidden">{s.prev}</span></button>
+        <button class="pix-bar__btn" type="button" data-pix-next><Icon name="chevron-right" /><span class="visually-hidden">{s.next}</span></button>
+        <button class="pix-bar__btn pix-bar__close" type="button" data-pix-close><Icon name="x" /><span data-pix-close-label>{s.close}</span></button>
+      </div>
+    </div>
+    <div class="pix-square" data-pix-square role="img" aria-label={s.square} hidden></div>
+  </div>
+</div>
+
+<script>
+  import { initDeadPixelTest } from './client';
+
+  document.querySelectorAll<HTMLElement>('[data-pix]').forEach(initDeadPixelTest);
+</script>
+
+<style>
+  .pix {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .pix :global(.btn svg) {
+    width: 1.15em;
+    height: 1.15em;
+  }
+
+  .pix__start {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+  }
+
+  .pix__go {
+    min-height: 52px;
+    padding-inline: var(--space-6);
+    font-size: var(--font-size-lg);
+  }
+
+  .pix__hint {
+    flex: 1 1 16rem;
+    color: var(--color-text-muted);
+  }
+
+  .pix__colors ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    gap: var(--space-2);
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pix__swatch {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .pix__chip {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 4px;
+  }
+
+  .pix__fixer {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: start;
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-panel);
+  }
+
+  .pix__fixer-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--font-size-lg);
+  }
+
+  .pix__warning {
+    display: flex;
+    gap: var(--space-2);
+    font-weight: 600;
+    color: var(--color-error);
+  }
+
+  .pix__warning :global(svg) {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.15em;
+  }
+
+  /* ---- Écran plein ---- */
+  :global(.pix-overlay) {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: #000;
+    touch-action: manipulation;
+    user-select: none;
+  }
+
+  :global(.pix-overlay:focus) {
+    outline: none;
+  }
+
+  /* Commandes masquées : curseur masqué aussi, rien ne cache les pixels. */
+  :global(.pix-overlay.is-idle) {
+    cursor: none;
+  }
+
+  :global(.pix-overlay.is-idle .pix-bar) {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Barre de commandes : fond sombre opaque, lisible sur toutes les couleurs testées. */
+  :global(.pix-bar) {
+    position: absolute;
+    left: 50%;
+    bottom: var(--space-6);
+    transform: translateX(-50%);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2) var(--space-4);
+    width: min(44rem, calc(100% - 2rem));
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-panel);
+    background: color-mix(in srgb, var(--color-media-bg) 94%, transparent);
+    color: var(--color-on-media-strong);
+    font-family: var(--font-body);
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  :global(.pix-bar__hint) {
+    flex: 1 1 18rem;
+    margin: 0;
+    font-size: var(--font-size-sm);
+  }
+
+  /* Sur un écran tactile, pas de flèches ni d'Échap : on n'en parle pas. */
+  @media (hover: none) and (pointer: coarse) {
+    :global(.pix-bar__keys) {
+      display: none;
+    }
+  }
+
+  :global(.pix-bar__pos) {
+    font-variant-numeric: tabular-nums;
+    font-size: var(--font-size-sm);
+  }
+
+  :global(.pix-bar__buttons) {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  :global(.pix-bar__btn) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    border: 1px solid color-mix(in srgb, var(--color-on-media-strong) 50%, transparent);
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-on-media-strong);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  :global(.pix-bar__btn:focus-visible) {
+    outline: 3px solid var(--color-focus-on-media);
+    outline-offset: 2px;
+  }
+
+  :global(.pix-bar__btn svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  :global(.pix-overlay[data-mode='fixer'] [data-pix-prev]),
+  :global(.pix-overlay[data-mode='fixer'] [data-pix-next]),
+  :global(.pix-overlay[data-mode='fixer'] [data-pix-pos]) {
+    display: none;
+  }
+
+  :global(.pix-square) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 64px;
+    height: 64px;
+    cursor: grab;
+    touch-action: none;
+    outline: 1px solid rgb(128 128 128 / 0.6);
+  }
+
+  :global(.pix-square:active) {
+    cursor: grabbing;
+  }
+</style>
