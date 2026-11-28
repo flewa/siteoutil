@@ -25,4 +25,7 @@ if [ -d "$TARGET" ]; then mv "$TARGET" "$TARGET.old"; fi
 mv "$TARGET.new" "$TARGET"
 restorecon -R "$TARGET" 2>/dev/null || true
 
+# Bing et les autres moteurs IndexNow : pages nouvelles ou modifiées depuis la version précédente.
+node scripts/indexnow.mjs "$TARGET" "$TARGET.old" || echo "IndexNow : signalement impossible (sans effet sur le site)."
+
 echo "Site en ligne mis à jour (version $(git rev-parse --short HEAD))."
