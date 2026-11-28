@@ -27,6 +27,7 @@ les formats de l'outil (noms, tailles, rapports).
 | 4 | Mineur | Deux fichiers choisis coup sur coup : un HEIC lent pouvait remplacer l'image choisie ensuite. | Seul le dernier fichier choisi est gardé. |
 | 5 | Mineur | Si la création des copies réduites échouait (mémoire), l'image précédente devenait inutilisable. | Copies créées avant le remplacement. |
 | 6 | Note | Lignes vides de la grille (messages, zone de dépôt) ajoutant des espaces sur téléphone. | Grille nommée seulement sur bureau. |
+| 7 | Majeur | **Signalé par l'utilisateur après mise en ligne** : sur ordinateur, avant l'ouverture d'une image, zone de dépôt tassée à gauche et texte de confidentialité par-dessus les listes (zones de grille nommées appliquées sans la grille qui les définit, introduit par la correction 6). Les tests et captures ne couvraient l'état vide que sur téléphone. | Zones nommées seulement une fois l'image ouverte ; test de non-chevauchement avant/après ouverture, sur les deux appareils (il échouait avant la correction). |
 
 ## Ergonomie (sondes, 375 × 667 et 1280 × 800)
 - 189 paires de couleurs mesurées, aucune sous le seuil (clair et sombre). Cibles : seules les radios visuellement masquées font
