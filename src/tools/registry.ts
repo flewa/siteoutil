@@ -33,6 +33,8 @@ export interface Tool {
   /** Exactement 3 outils proches (ids). */
   related: [string, string, string];
   schemaType: SchemaType;
+  /** Autorisations demandées par l'outil (JSON-LD `permissions`), ex. « microphone ». */
+  permissions?: string;
   /** Seuls les outils « live » ont une page générée. */
   status: 'live' | 'planned';
 }
@@ -47,14 +49,14 @@ export const TOOLS: Tool[] = [
     related: ['typing-test', 'gamepad-test', 'cps-test'],
   },
   {
-    id: 'mic-test', category: 'hardware', icon: 'mic', schemaType: 'WebApplication', status: 'planned',
+    id: 'mic-test', category: 'hardware', icon: 'mic', schemaType: 'WebApplication', status: 'live', permissions: 'microphone',
     slug: { en: 'mic-test', fr: 'test-micro' },
     name: { en: 'Microphone test', fr: 'Test de micro' },
     summary: { en: 'Check that your mic picks up sound, and hear it back.', fr: 'Vérifiez que votre micro capte le son, puis réécoutez-vous.' },
     related: ['webcam-test', 'keyboard-test', 'virtual-piano'],
   },
   {
-    id: 'webcam-test', category: 'hardware', icon: 'webcam', schemaType: 'WebApplication', status: 'planned',
+    id: 'webcam-test', category: 'hardware', icon: 'webcam', schemaType: 'WebApplication', status: 'planned', permissions: 'camera',
     slug: { en: 'webcam-test', fr: 'test-webcam' },
     name: { en: 'Webcam test', fr: 'Test de webcam' },
     summary: { en: 'See your camera image, resolution and frame rate.', fr: 'Voyez l’image de votre caméra, sa résolution et sa fluidité.' },

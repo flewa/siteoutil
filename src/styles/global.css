@@ -201,6 +201,12 @@ textarea {
 }
 
 /* ---- Champs ---- */
+/* Une case à cocher ne rétrécit jamais à côté d'un long libellé (cible ≥ 24 px). */
+input[type='checkbox'],
+input[type='radio'] {
+  flex: none;
+}
+
 .field {
   display: grid;
   gap: var(--space-1);

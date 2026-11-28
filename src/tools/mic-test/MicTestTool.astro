@@ -1,0 +1,242 @@
+---
+import type { Locale } from '~/i18n/config';
+import Icon from '~/components/Icon.astro';
+import { MIC_STRINGS } from './strings';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = MIC_STRINGS[locale];
+---
+
+<div class="mic" data-mic data-state="idle" data-strings={JSON.stringify(s)}>
+  <div class="mic__bar">
+    <button class="btn btn--primary mic__start" type="button" data-mic-start>
+      <Icon name="mic" /><span data-mic-start-label>{s.start}</span>
+    </button>
+    <button class="btn mic__stop" type="button" data-mic-stop hidden>
+      <Icon name="square" />{s.stop}
+    </button>
+    <div class="mic__device" data-mic-device-field hidden>
+      <label class="field__label" for="mic-device">{s.device}</label>
+      <select class="input" id="mic-device" data-mic-device></select>
+    </div>
+  </div>
+
+  <p class="mic__message" data-mic-message role="status">{s.idleHint}</p>
+
+  <div class="mic__meter-wrap">
+    <span class="field__label" id="mic-level-label">{s.level}</span>
+    <div
+      class="mic__meter"
+      role="meter"
+      aria-labelledby="mic-level-label"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      data-mic-meter
+    >
+      <div class="mic__meter-fill" data-mic-fill></div>
+      <div class="mic__meter-peak" data-mic-peak></div>
+    </div>
+    <div class="mic__scale" aria-hidden="true"><span>−60 dB</span><span>−30</span><span>0</span></div>
+  </div>
+
+  <canvas class="mic__wave" data-mic-wave aria-hidden="true"></canvas>
+
+  <div class="mic__record" data-mic-record-block hidden>
+    <button class="btn" type="button" data-mic-record>
+      <Icon name="circle-dot" /><span data-mic-record-label>{s.record}</span>
+    </button>
+    <audio class="mic__audio" controls data-mic-audio aria-label={s.playback} hidden></audio>
+  </div>
+
+  <dl class="mic__info" data-mic-info hidden>
+    <div><dt>{s.device}</dt><dd data-info="label"></dd></div>
+    <div><dt>{s['info.sampleRate']}</dt><dd data-info="rate"></dd></div>
+    <div><dt>{s['info.channels']}</dt><dd data-info="channels"></dd></div>
+  </dl>
+
+  <div class="mic__noise">
+    <label class="mic__check">
+      <input type="checkbox" data-mic-noise aria-describedby="mic-noise-hint" />
+      {s.noise}
+    </label>
+    <p class="field__hint" id="mic-noise-hint">{s.noiseHint}</p>
+  </div>
+</div>
+
+<script>
+  import { initMicTest } from './client';
+
+  document.querySelectorAll<HTMLElement>('[data-mic]').forEach(initMicTest);
+</script>
+
+<style>
+  .mic {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .mic__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-3);
+  }
+
+  .mic__bar :global(svg) {
+    width: 1.15em;
+    height: 1.15em;
+  }
+
+  .mic__start {
+    min-height: 52px;
+    padding-inline: var(--space-6);
+    font-size: var(--font-size-lg);
+  }
+
+  .mic__device {
+    display: grid;
+    gap: var(--space-1);
+    flex: 1 1 14rem;
+    max-width: 26rem;
+  }
+
+  .mic__message {
+    min-height: 3.2em;
+    font-weight: 600;
+  }
+
+  .mic[data-state='idle'] .mic__message,
+  .mic[data-state='requesting'] .mic__message {
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  .mic[data-verdict='good'] .mic__message {
+    color: var(--color-success);
+  }
+
+  .mic[data-verdict='clipping'] .mic__message,
+  .mic[data-state='error'] .mic__message {
+    color: var(--color-error);
+  }
+
+  /* ---- Barre de niveau ---- */
+  .mic__meter-wrap {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .mic__meter {
+    position: relative;
+    height: 1.5rem;
+    overflow: hidden;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-control);
+    /* Zones repères : faible, bon, saturation (graduées comme la barre : −60 à 0 dB). */
+    background: linear-gradient(
+      to right,
+      var(--color-surface-sunken) 0 30%,
+      color-mix(in srgb, var(--color-success) 12%, var(--color-surface-sunken)) 30% 90%,
+      color-mix(in srgb, var(--color-error) 14%, var(--color-surface-sunken)) 90% 100%
+    );
+  }
+
+  .mic__meter-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--color-action);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .mic__meter-peak {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 3px;
+    background: var(--color-text);
+    opacity: 0;
+  }
+
+  .mic__scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mic__wave {
+    width: 100%;
+    height: 96px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    background: var(--color-surface-sunken);
+  }
+
+  .mic[data-state='idle'] .mic__wave,
+  .mic[data-state='error'] .mic__wave {
+    opacity: 0.5;
+  }
+
+  .mic__record {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .mic__record :global(svg) {
+    width: 1.15em;
+    height: 1.15em;
+  }
+
+  .mic__audio {
+    flex: 1 1 16rem;
+    max-width: 100%;
+    height: 44px;
+  }
+
+  .mic__info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    margin: 0;
+  }
+
+  .mic__info dt {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .mic__info dd {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .mic__noise {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .mic__check {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  .mic__check input {
+    width: 1.5rem;
+    height: 1.5rem;
+    accent-color: var(--color-action);
+  }
+</style>

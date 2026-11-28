@@ -4,9 +4,11 @@
  * (vérifié après chaque build par scripts/check-build.mjs).
  */
 import KeyboardTestTool from './keyboard-test/KeyboardTestTool.astro';
+import MicTestTool from './mic-test/MicTestTool.astro';
 import QrCodeTool from './qr-code/QrCodeTool.astro';
 
 export const TOOL_COMPONENTS: Record<string, (props: any) => any> = {
   'keyboard-test': KeyboardTestTool,
+  'mic-test': MicTestTool,
   'qr-code-generator': QrCodeTool,
 };

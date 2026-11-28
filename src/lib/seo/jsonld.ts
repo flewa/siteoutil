@@ -95,6 +95,7 @@ export function toolLd(args: {
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   };
   if (args.featureList?.length) base.featureList = args.featureList;
+  if (args.tool.permissions) base.permissions = args.tool.permissions;
   if (args.tool.schemaType === 'WebApplication') return { ...base, applicationCategory: 'UtilitiesApplication' };
   return { ...base, applicationCategory: 'GameApplication', gamePlatform: 'Web browser', playMode: 'SinglePlayer' };
 }

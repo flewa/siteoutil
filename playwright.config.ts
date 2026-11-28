@@ -14,6 +14,9 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     channel: 'msedge',
     trace: 'retain-on-failure',
+    // Micro et caméra simulés (bip et mire) : les tests de matériel tournent sans vrai périphérique.
+    // L'autorisation reste à accorder test par test (permissions).
+    launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] },
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Edge'], channel: 'msedge', viewport: { width: 1280, height: 800 } } },
