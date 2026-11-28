@@ -1,0 +1,316 @@
+---
+import type { Locale } from '~/i18n/config';
+import Icon from '~/components/Icon.astro';
+import { MODES } from './logic';
+import { SUDOKU_STRINGS } from './strings';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = SUDOKU_STRINGS[locale];
+const nine = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+const fill = (text: string, vars: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''));
+---
+
+<div class="sdk" data-sdk data-locale={locale} data-strings={JSON.stringify(s)}>
+  <div class="sdk__bar">
+    <label class="visually-hidden" for="sdk-mode">{s.levelLegend}</label>
+    <select class="input sdk__mode" id="sdk-mode" data-sdk-mode>
+      {MODES.map((m) => <option value={m} selected={m === 'medium'}>{s[`mode.${m}`]}</option>)}
+    </select>
+    <p class="sdk__title" data-sdk-title></p>
+    <p class="sdk__timer"><span class="visually-hidden">{s.timer} </span><span data-sdk-timer>0:00</span></p>
+    <button class="btn btn--quiet" type="button" data-sdk-new><Icon name="refresh-cw" />{s.newGrid}</button>
+  </div>
+  <div class="sdk__confirm" data-sdk-confirm hidden>
+    <p id="sdk-confirm-text">{s.confirmText}</p>
+    <div class="sdk__confirm-actions">
+      <button class="btn btn--primary" type="button" data-sdk-confirm-yes>{s.confirmYes}</button>
+      <button class="btn" type="button" data-sdk-confirm-no>{s.confirmNo}</button>
+    </div>
+  </div>
+
+  <div class="sdk__play">
+  <div class="sdk__board" role="grid" aria-label={s.gridLabel} aria-describedby="sdk-keys" aria-busy="true" data-sdk-board>
+    {nine.map((r) => (
+      <div class="sdk__row" role="row">
+        {nine.map((c) => (
+          <div
+            class:list={['sdk__cell', { 'is-box-right': c % 3 === 2 && c < 8, 'is-box-bottom': r % 3 === 2 && r < 8 }]}
+            role="gridcell"
+            tabindex={r === 0 && c === 0 ? 0 : -1}
+            aria-label={`${fill(s.cell, { r: r + 1, c: c + 1 })}, ${s.cellEmpty}`}
+            data-i={r * 9 + c}
+          ></div>
+        ))}
+      </div>
+    ))}
+  </div>
+
+  <div class="sdk__pad" role="group" aria-label={s.padLabel}>
+    <div class="sdk__digits">
+      {nine.map((k) => (
+        <button class="btn sdk__digit" type="button" data-sdk-digit={k + 1} aria-label={fill(s.digit, { d: k + 1 })}>{k + 1}</button>
+      ))}
+    </div>
+    <div class="sdk__actions">
+      <button class="btn" type="button" data-sdk-erase><Icon name="eraser" />{s.erase}</button>
+      <button class="btn" type="button" data-sdk-notes aria-pressed="false"><Icon name="pencil" />{s.notes}</button>
+      <button class="btn" type="button" data-sdk-undo><Icon name="undo-2" />{s.undo}</button>
+      <button class="btn" type="button" data-sdk-hint><Icon name="lightbulb" />{s.hint}</button>
+    </div>
+  </div>
+  </div>
+  <p class="sdk__message" role="status" data-sdk-message></p>
+  <p class="field__hint" id="sdk-keys">{s.keysHint}</p>
+</div>
+
+<script>
+  import { initSudoku } from './client';
+
+  document.querySelectorAll<HTMLElement>('[data-sdk]').forEach(initSudoku);
+</script>
+
+<style>
+  /* Grille dimensionnée sur la hauteur d'écran : grille et chiffres visibles sans défiler, même sur un petit téléphone. */
+  .sdk {
+    --board: min(100%, 38svh);
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+  }
+
+  .sdk > *,
+  .sdk__play > * {
+    width: 100%;
+  }
+
+  .sdk__play {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+  }
+
+  .sdk__play > .sdk__board {
+    width: var(--board);
+  }
+
+  .sdk__mode {
+    width: auto;
+    min-width: 7rem;
+  }
+
+  .sdk__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .sdk__title {
+    flex: 1;
+    font-weight: 700;
+  }
+
+  .sdk__timer {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sdk__confirm {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+  }
+
+  .sdk__confirm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  /* La grille : traits fins entre les cases, traits épais entre les carrés. */
+  .sdk__board {
+    container-type: inline-size;
+    display: grid;
+    grid-template-rows: repeat(9, 1fr);
+    aspect-ratio: 1;
+    border: 2px solid var(--color-text);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .sdk__row {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+  }
+
+  .sdk__cell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    border-right: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    font-family: var(--font-display);
+    font-size: 6.2cqi;
+    font-weight: 600;
+    color: var(--color-link);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .sdk__cell:nth-child(9) {
+    border-right: 0;
+  }
+
+  .sdk__row:last-child .sdk__cell {
+    border-bottom: 0;
+  }
+
+  .sdk__cell.is-box-right {
+    border-right: 2px solid var(--color-text);
+  }
+
+  .sdk__cell.is-box-bottom {
+    border-bottom: 2px solid var(--color-text);
+  }
+
+  .sdk__cell:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: -3px;
+    z-index: 1;
+  }
+
+  .sdk__cell.is-given {
+    color: var(--color-text);
+    font-weight: 700;
+  }
+
+  /* Fonds légers : tout chiffre (bleu, rouge, notes) y garde au moins 4,7:1 dans les deux thèmes.
+     La case choisie se distingue aussi par un anneau, pas seulement par le fond. */
+  .sdk__cell.is-peer {
+    background: color-mix(in srgb, var(--color-action) 7%, var(--color-surface));
+  }
+
+  .sdk__cell.is-same {
+    background: color-mix(in srgb, var(--color-action) 14%, var(--color-surface));
+  }
+
+  .sdk__cell.is-selected {
+    background: color-mix(in srgb, var(--color-action) 20%, var(--color-surface));
+    box-shadow: inset 0 0 0 2px var(--color-action);
+  }
+
+  /* Conflit : couleur ET anneau, pas la couleur seule. */
+  .sdk__cell.is-conflict {
+    color: var(--color-error);
+    box-shadow: inset 0 0 0 2px var(--color-error);
+  }
+
+  .sdk__cell :global(.notes) {
+    position: absolute;
+    inset: 2px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    place-items: center;
+    font-family: var(--font-body);
+    font-size: 2.3cqi;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--color-text-muted);
+  }
+
+  .sdk[data-solved] .sdk__cell {
+    cursor: default;
+  }
+
+  .sdk__pad {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .sdk__digits {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 4px;
+  }
+
+  .sdk__digit {
+    min-height: 44px;
+    padding: 0;
+    font-family: var(--font-display);
+    font-size: var(--font-size-lg);
+  }
+
+  .sdk__digit.is-done {
+    opacity: 0.45;
+  }
+
+  .sdk__actions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+
+  .sdk__actions .btn {
+    gap: 4px;
+    min-height: 40px;
+    padding: var(--space-1);
+    font-size: var(--font-size-sm);
+  }
+
+  .sdk__actions .btn[aria-pressed='true'] {
+    --btn-bg: var(--color-action);
+    --btn-fg: var(--color-on-action);
+    --btn-edge: var(--color-action-edge);
+  }
+
+  .sdk__message:empty {
+    display: none;
+  }
+
+  .sdk__message {
+    font-weight: 700;
+    text-align: center;
+  }
+
+  /* Grand écran : pavé à droite de la grille, chiffres en 3 × 3 comme un pavé numérique. */
+  @media (min-width: 48rem) {
+    .sdk {
+      --board: min(30rem, 66svh);
+      justify-items: center;
+    }
+
+    .sdk > * {
+      width: calc(var(--board) + 14rem + var(--space-4));
+      max-width: 100%;
+    }
+
+    .sdk__play {
+      grid-template-columns: var(--board) 14rem;
+      align-items: start;
+      gap: var(--space-4);
+    }
+
+    .sdk__digits {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .sdk__digit {
+      min-height: 3.5rem;
+    }
+
+    .sdk__actions {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

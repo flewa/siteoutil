@@ -10,6 +10,7 @@ import KeyboardTestTool from './keyboard-test/KeyboardTestTool.astro';
 import MicTestTool from './mic-test/MicTestTool.astro';
 import QrCodeTool from './qr-code/QrCodeTool.astro';
 import ReactionTimeTool from './reaction-time-test/ReactionTimeTool.astro';
+import SudokuTool from './sudoku/SudokuTool.astro';
 import TypingTestTool from './typing-test/TypingTestTool.astro';
 import WebcamTestTool from './webcam-test/WebcamTestTool.astro';
 import WheelSpinnerTool from './wheel-spinner/WheelSpinnerTool.astro';
@@ -22,6 +23,7 @@ export const TOOL_COMPONENTS: Record<string, (props: any) => any> = {
   'mic-test': MicTestTool,
   'qr-code-generator': QrCodeTool,
   'reaction-time-test': ReactionTimeTool,
+  sudoku: SudokuTool,
   'typing-test': TypingTestTool,
   'webcam-test': WebcamTestTool,
   'wheel-spinner': WheelSpinnerTool,

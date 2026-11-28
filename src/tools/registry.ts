@@ -124,7 +124,7 @@ export const TOOLS: Tool[] = [
   },
   // 6. Sudoku
   {
-    id: 'sudoku', category: 'games', icon: 'grid-3x3', schemaType: 'VideoGame', status: 'planned',
+    id: 'sudoku', category: 'games', icon: 'grid-3x3', schemaType: 'VideoGame', status: 'live',
     slug: { en: 'sudoku', fr: 'sudoku' },
     name: { en: 'Sudoku', fr: 'Sudoku' },
     summary: { en: 'Four levels and a new daily puzzle.', fr: 'Quatre niveaux et une nouvelle grille chaque jour.' },
