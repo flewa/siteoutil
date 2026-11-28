@@ -1,0 +1,257 @@
+---
+import type { Locale } from '~/i18n/config';
+import Icon from '~/components/Icon.astro';
+import { DEFAULT_DURATION, DURATIONS } from './logic';
+import { CPS_STRINGS } from './strings';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = CPS_STRINGS[locale];
+const fill = (text: string, n: number) => text.replace('{n}', String(n));
+// Mêmes formats que le script client, pour que rien ne change à son démarrage.
+const tenth = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+---
+
+<div class="cps" data-cps data-state="idle" data-locale={locale} data-strings={JSON.stringify(s)}>
+  <fieldset class="cps__durations">
+    <legend class="field__label">{s.durationLegend}</legend>
+    <div class="cps__seg">
+      {DURATIONS.map((d) => (
+        <label class="cps__opt">
+          <input class="visually-hidden" type="radio" name="cps-duration" value={d} checked={d === DEFAULT_DURATION} />
+          <span aria-hidden="true">{fill(s['duration.short'], d)}</span>
+          <span class="visually-hidden">{fill(d === 1 ? s['seconds.one'] : s['seconds.other'], d)}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+
+  <dl class="cps__stats">
+    <div><dt>{s['stat.time']}</dt><dd data-stat="time">{s.timeValue.replace('{v}', tenth.format(DEFAULT_DURATION))}</dd></div>
+    <div><dt>{s['stat.clicks']}</dt><dd data-stat="clicks">0</dd></div>
+    <div><dt>{s['stat.cps']}</dt><dd data-stat="cps">{tenth.format(0)}</dd></div>
+  </dl>
+
+  <button class="cps__area" type="button" data-cps-area aria-describedby="cps-hint">
+    <Icon name="mouse-pointer-click" />
+    <span class="cps__big" data-cps-big>{s.start}</span>
+    <span class="cps__sub" data-cps-sub></span>
+  </button>
+  <p class="field__hint" id="cps-hint">{s.startHint}</p>
+
+  <div class="cps__result" data-cps-result hidden>
+    <p class="cps__score" data-cps-score></p>
+    <p data-cps-line></p>
+    <p data-cps-rating></p>
+    <p class="cps__best" data-cps-best></p>
+    <div class="cps__regularity" data-cps-regularity>
+      <p class="field__label">{s.perSecond}</p>
+      <div class="cps__bars" data-cps-bars aria-hidden="true"></div>
+      <p class="field__hint" data-cps-spread></p>
+    </div>
+  </div>
+  <button class="btn btn--quiet cps__clear" type="button" data-cps-clear hidden><Icon name="trash-2" />{s.clearBests}</button>
+</div>
+
+<script>
+  import { initCpsTest } from './client';
+
+  document.querySelectorAll<HTMLElement>('[data-cps]').forEach(initCpsTest);
+</script>
+
+<style>
+  .cps {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .cps__durations {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .cps__durations legend {
+    margin-bottom: var(--space-1);
+  }
+
+  .cps__seg {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: var(--space-1);
+    max-width: 28rem;
+  }
+
+  .cps__opt {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+
+  .cps__opt:has(input:checked) {
+    background: var(--color-action);
+    border-color: var(--color-action-edge);
+    color: var(--color-on-action);
+  }
+
+  .cps__opt:has(input:focus-visible) {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .cps__stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .cps__stats > div {
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+  }
+
+  .cps__stats dt {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .cps__stats dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* La zone de clic : une grande touche de clavier. */
+  .cps__area {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: var(--space-2);
+    min-height: clamp(9rem, 30vh, 16rem);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border-strong);
+    border-bottom-width: 6px;
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .cps__area :global(svg) {
+    width: 2rem;
+    height: 2rem;
+    color: var(--cat-gaming);
+  }
+
+  .cps__area:active {
+    transform: translateY(2px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cps__area {
+      transition: none;
+    }
+  }
+
+  .cps[data-state='running'] .cps__area {
+    background: var(--color-action);
+    border-color: var(--color-action-edge);
+    color: var(--color-on-action);
+  }
+
+  .cps[data-state='running'] .cps__area :global(svg),
+  .cps[data-state='locked'] .cps__area :global(svg) {
+    display: none;
+  }
+
+  .cps[data-state='locked'] .cps__area {
+    cursor: wait;
+    background: var(--color-surface-sunken);
+  }
+
+  .cps__big {
+    font-family: var(--font-display);
+    font-size: var(--font-size-xl);
+    font-weight: 700;
+    line-height: var(--line-height-tight);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cps[data-state='running'] .cps__big {
+    font-size: clamp(2.5rem, 2rem + 4vw, 4rem);
+  }
+
+  .cps__sub:empty {
+    display: none;
+  }
+
+  .cps__sub {
+    font-weight: 600;
+  }
+
+  .cps__result {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--panel-padding);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+  }
+
+  .cps__score {
+    font-family: var(--font-display);
+    font-size: var(--font-size-xl);
+    font-weight: 700;
+  }
+
+  .cps__best {
+    font-weight: 600;
+  }
+
+  .cps__regularity {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .cps__bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 4.5rem;
+    padding-bottom: 1px;
+    border-bottom: 1px solid var(--color-border-strong);
+  }
+
+  .cps__bars :global(span) {
+    flex: 1;
+    min-width: 1px;
+    max-width: 2.5rem;
+    background: var(--color-action);
+    border-radius: 2px 2px 0 0;
+  }
+
+  .cps__clear {
+    justify-self: start;
+  }
+</style>

@@ -140,6 +140,22 @@ textarea {
   margin-top: var(--space-2);
 }
 
+.prose table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.prose th,
+.prose td {
+  padding: var(--space-2) var(--space-4) var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+
+.prose th {
+  font-weight: 600;
+}
+
 /* ---- Boutons : motif « touche de clavier » ----
    La touche a un bord inférieur plus sombre ; à l'appui elle s'enfonce. */
 .btn {

@@ -3,6 +3,7 @@
  * Chaque composant embarque son propre <script> : Astro ne l'insère que sur la page qui l'affiche
  * (vérifié après chaque build par scripts/check-build.mjs).
  */
+import CpsTestTool from './cps-test/CpsTestTool.astro';
 import DeadPixelTool from './dead-pixel-test/DeadPixelTool.astro';
 import GamepadTestTool from './gamepad-test/GamepadTestTool.astro';
 import KeyboardTestTool from './keyboard-test/KeyboardTestTool.astro';
@@ -11,6 +12,7 @@ import QrCodeTool from './qr-code/QrCodeTool.astro';
 import WebcamTestTool from './webcam-test/WebcamTestTool.astro';
 
 export const TOOL_COMPONENTS: Record<string, (props: any) => any> = {
+  'cps-test': CpsTestTool,
   'dead-pixel-test': DeadPixelTool,
   'gamepad-test': GamepadTestTool,
   'keyboard-test': KeyboardTestTool,

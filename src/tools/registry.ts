@@ -78,7 +78,7 @@ export const TOOLS: Tool[] = [
   },
   // 2. Tests pour joueurs
   {
-    id: 'cps-test', category: 'gaming', icon: 'mouse-pointer-click', schemaType: 'WebApplication', status: 'planned',
+    id: 'cps-test', category: 'gaming', icon: 'mouse-pointer-click', schemaType: 'WebApplication', status: 'live',
     slug: { en: 'cps-test', fr: 'test-cps' },
     name: { en: 'Clicks per second test', fr: 'Test de clics par seconde' },
     summary: { en: 'Count how many times you can click in a set time.', fr: 'Comptez combien de clics vous faites en un temps donné.' },
