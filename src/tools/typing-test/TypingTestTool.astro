@@ -1,0 +1,314 @@
+---
+import type { Locale } from '~/i18n/config';
+import Icon from '~/components/Icon.astro';
+import { DEFAULT_DURATION, DURATIONS } from './logic';
+import { TYPING_STRINGS } from './strings';
+import { WORD_LANGS } from './words';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = TYPING_STRINGS[locale];
+const fill = (text: string, n: number | string) => text.replace(/\{\w+\}/, String(n));
+const num = new Intl.NumberFormat(locale);
+---
+
+<div class="tt" data-tt data-state="ready" data-locale={locale} data-strings={JSON.stringify(s)}>
+  <dl class="tt__stats">
+    <div><dt>{s['stat.time']}</dt><dd data-stat="time">{fill(s.timeValue, num.format(DEFAULT_DURATION))}</dd></div>
+    <div><dt>{s['stat.wpm']}</dt><dd data-stat="wpm">0</dd></div>
+    <div><dt>{s['stat.accuracy']}</dt><dd data-stat="accuracy">{fill(s.percent, 100)}</dd></div>
+  </dl>
+
+  <p class="visually-hidden" id="tt-words-label">{s.wordsLabel}</p>
+  <div class="tt__words" role="group" aria-labelledby="tt-words-label">
+    <div class="tt__track" data-tt-words></div>
+  </div>
+
+  <div class="tt__entry">
+    <label class="visually-hidden" for="tt-input">{s.inputLabel}</label>
+    <input
+      class="input tt__input"
+      id="tt-input"
+      type="text"
+      placeholder={s.inputLabel}
+      autocomplete="off"
+      autocapitalize="off"
+      autocorrect="off"
+      spellcheck="false"
+      enterkeyhint="next"
+      aria-describedby="tt-hint tt-paste"
+      data-tt-input
+    />
+    <button class="btn" type="button" data-tt-restart><Icon name="rotate-ccw" />{s.restart}</button>
+  </div>
+  <p class="field__hint" id="tt-hint">{s.inputHint}</p>
+  <p class="field__error" id="tt-paste" role="status" data-tt-paste></p>
+
+  <div class="tt__result" data-tt-result hidden>
+    <p class="tt__score" data-tt-score></p>
+    <p data-tt-band></p>
+    <p class="tt__best" data-tt-best></p>
+    <dl class="tt__lines">
+      <div><dt>{s['line.raw']}</dt><dd data-tt-raw></dd></div>
+      <div><dt>{s['line.cpm']}</dt><dd data-tt-cpm></dd></div>
+      <div><dt>{s['line.accuracy']}</dt><dd data-tt-accuracy></dd></div>
+      <div><dt>{s['line.words']}</dt><dd data-tt-words-ok></dd></div>
+    </dl>
+    <div data-tt-missed-box hidden>
+      <p class="field__label" id="tt-missed-title">{s.missedTitle}</p>
+      <ul class="tt__missed" aria-labelledby="tt-missed-title" data-tt-missed></ul>
+    </div>
+  </div>
+
+  <div class="tt__settings">
+    <div class="field tt__lang">
+      <label class="field__label" for="tt-lang">{s.langLabel}</label>
+      <select class="input" id="tt-lang" data-tt-lang>
+        {WORD_LANGS.map((l) => <option value={l} selected={l === locale}>{s[`lang.${l}`]}</option>)}
+      </select>
+    </div>
+    <fieldset class="tt__durations">
+      <legend class="field__label">{s.durationLegend}</legend>
+      <div class="tt__seg">
+        {DURATIONS.map((d) => (
+          <label class="tt__opt">
+            <input class="visually-hidden" type="radio" name="tt-duration" value={d} checked={d === DEFAULT_DURATION} />
+            <span aria-hidden="true">{fill(s['duration.short'], d)}</span>
+            <span class="visually-hidden">{fill(s['duration.long'], d)}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <label class="tt__check">
+      <input type="checkbox" data-tt-accents aria-describedby="tt-accents-hint" />
+      <span>{s.accents}</span>
+    </label>
+    <p class="field__hint tt__accents-hint" id="tt-accents-hint">{s.accentsHint}</p>
+  </div>
+</div>
+
+<script>
+  import { initTypingTest } from './client';
+
+  document.querySelectorAll<HTMLElement>('[data-tt]').forEach(initTypingTest);
+</script>
+
+<style>
+  .tt {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  /* Réglages sous le test : ils ont des valeurs par défaut, le test reste utilisable sans défiler. */
+  .tt__settings {
+    margin-top: var(--space-2);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-3) var(--space-4);
+  }
+
+  .tt__lang {
+    min-width: 10rem;
+  }
+
+  .tt__durations {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .tt__durations legend {
+    margin-bottom: var(--space-1);
+  }
+
+  .tt__seg {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(3.5rem, 1fr));
+    gap: var(--space-1);
+  }
+
+  .tt__opt {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding-inline: var(--space-2);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+
+  .tt__opt:has(input:checked) {
+    background: var(--color-action);
+    border-color: var(--color-action-edge);
+    color: var(--color-on-action);
+  }
+
+  .tt__opt:has(input:focus-visible) {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .tt__check {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  .tt__check input {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .tt__accents-hint {
+    flex-basis: 100%;
+    margin-top: calc(-1 * var(--space-3));
+  }
+
+  .tt__stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .tt__stats > div {
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+  }
+
+  .tt__stats dt,
+  .tt__lines dt {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .tt__stats dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Trois lignes visibles ; la ligne du mot en cours remonte au fil de la frappe. */
+  .tt__words {
+    --line: 2.4rem;
+    height: calc(var(--line) * 3);
+    overflow: hidden;
+    padding-inline: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    font-size: clamp(1.125rem, 1rem + 0.6vw, 1.375rem);
+    line-height: var(--line);
+  }
+
+  .tt__track {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.6em;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .tt__track :global(.w) {
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+
+  .tt__track :global(.w.is-current) {
+    color: var(--color-text);
+    border-bottom: 2px solid var(--color-action);
+  }
+
+  .tt__track :global(.w.is-done) {
+    color: var(--color-text);
+  }
+
+  /* Mot faux : couleur ET soulignement ondulé, pas la couleur seule. */
+  .tt__track :global(.w.is-wrong),
+  .tt__track :global(.c.is-wrong),
+  .tt__track :global(.c.is-extra) {
+    color: var(--color-error);
+    text-decoration: underline wavy;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  .tt__track :global(.c.is-correct) {
+    color: var(--color-success);
+  }
+
+  .tt__entry {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .tt__input {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--font-size-lg);
+  }
+
+  .tt[data-state='done'] .tt__input {
+    background: var(--color-surface-sunken);
+  }
+
+  .tt__entry .btn {
+    flex: none;
+  }
+
+  .field__error:empty {
+    display: none;
+  }
+
+  .tt__result {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--panel-padding);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+  }
+
+  .tt__score {
+    font-family: var(--font-display);
+    font-size: var(--font-size-xl);
+    font-weight: 700;
+  }
+
+  .tt__best {
+    font-weight: 600;
+  }
+
+  .tt__lines {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    margin: 0;
+  }
+
+  .tt__lines dd {
+    margin: 0;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tt__missed {
+    margin: var(--space-1) 0 0;
+    padding-left: 1.25em;
+  }
+</style>

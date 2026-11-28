@@ -116,7 +116,7 @@ export const TOOLS: Tool[] = [
   },
   // 5. Vitesse de frappe
   {
-    id: 'typing-test', category: 'text', icon: 'keyboard', schemaType: 'WebApplication', status: 'planned',
+    id: 'typing-test', category: 'text', icon: 'keyboard', schemaType: 'WebApplication', status: 'live',
     slug: { en: 'typing-test', fr: 'test-vitesse-frappe' },
     name: { en: 'Typing speed test', fr: 'Test de vitesse de frappe' },
     summary: { en: 'Measure your words per minute on any keyboard layout.', fr: 'Mesurez vos mots par minute, en AZERTY, QWERTY ou QWERTZ.' },
