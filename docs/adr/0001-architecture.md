@@ -28,7 +28,7 @@ aucun fichier envoyé à un serveur, gabarit SEO identique sur chaque page.
 ## Choix par défaut (questions laissées ouvertes à la validation)
 | Question | Choix retenu | Où le changer |
 | --- | --- | --- |
-| Nom et domaine | Domaine : `https://benchbenchtool.com` ; nom « Toolbench » provisoire | `src/site.config.ts` |
+| Nom et domaine | Domaine : `https://benchbenchtool.com` ; nom « BenchBenchTool » (définitif, 29/11/2026) | `src/site.config.ts` |
 | Slugs | Traduits | `registry.ts` |
 | Hébergement | Cloudflare Pages (`_redirects`, `_headers`) | — |
 | Pub / mesure d'audience | Aucune pub ; Cloudflare Web Analytics (sans cookie) envisagé | à confirmer avant mise en ligne |

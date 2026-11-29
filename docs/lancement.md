@@ -1,8 +1,7 @@
 # Textes de lancement (brouillons à publier soi-même)
 
 Rédigés le 29/11/2026 pour les 13 outils en ligne. **Avant de publier :**
-- **Nom** : le site s'appelle « Toolbench » mais le domaine est benchbenchtool.com. Choisir le nom définitif et remplacer
-  « Toolbench » ci-dessous (et dans `src/site.config.ts`) : se présenter sous un nom puis en changer coûte cher.
+- **Nom** : BenchBenchTool (benchbenchtool.com), définitif depuis le 29/11/2026.
 - **Règles de chaque communauté** : les relire juste avant de poster (autopromotion, jour autorisé, flair). Elles changent souvent.
 - **Vérité des promesses** : « sans pub » et « rien n'est envoyé » sont vrais aujourd'hui ; à retirer si cela change.
 - Un message par communauté, adapté, à quelques jours d'écart ; répondre soi-même aux commentaires dans les premières heures.
@@ -15,7 +14,7 @@ redimensionnement pour les réseaux sociaux.
 
 ## Product Hunt (anglais)
 
-**Name** : Toolbench
+**Name** : BenchBenchTool
 
 **Tagline** (60 caractères max) :
 > 13 free browser tools that never upload your files
@@ -41,7 +40,7 @@ redimensionnement pour les réseaux sociaux.
 ## AlternativeTo (anglais)
 
 **Description** :
-> Toolbench is a set of free tools that run entirely in the browser: hardware tests (keyboard, microphone, webcam, dead pixels, gamepad drift), gamer tests (clicks per second, reaction time, typing speed), a QR code generator, a wheel spinner, sudoku, an image converter (HEIC, WebP, AVIF to JPG or PNG) and a social media image resizer. No sign-up, no upload, no ads.
+> BenchBenchTool is a set of free tools that run entirely in the browser: hardware tests (keyboard, microphone, webcam, dead pixels, gamepad drift), gamer tests (clicks per second, reaction time, typing speed), a QR code generator, a wheel spinner, sudoku, an image converter (HEIC, WebP, AVIF to JPG or PNG) and a social media image resizer. No sign-up, no upload, no ads.
 
 **Tags** : privacy, no-registration, browser-based, image-converter, qr-code-generator, keyboard-tester
 
@@ -104,4 +103,4 @@ Répondre aux sujets « ma manette drift ? », « une touche ne marche plus », 
 > Vous pouvez vérifier sans rien installer : (lien). Branchez la manette, appuyez sur un bouton, puis « Mesurer la dérive » en posant la manette 5 secondes : la page donne l'écart de chaque joystick au repos, en pourcentage, et une zone morte conseillée. Tout se passe dans le navigateur, rien n'est envoyé.
 
 ### Présentation courte (réseaux, Discord, signature)
-> J'ai créé (nom), 13 outils gratuits qui fonctionnent dans le navigateur : tests de clavier, micro, webcam, manette et écran, convertisseur HEIC en JPG, redimensionnement d'images pour les réseaux sociaux, QR codes sans expiration, test de frappe, sudoku… Sans inscription, sans pub, et vos fichiers ne quittent jamais votre appareil. (lien)
+> J'ai créé BenchBenchTool, 13 outils gratuits qui fonctionnent dans le navigateur : tests de clavier, micro, webcam, manette et écran, convertisseur HEIC en JPG, redimensionnement d'images pour les réseaux sociaux, QR codes sans expiration, test de frappe, sudoku… Sans inscription, sans pub, et vos fichiers ne quittent jamais votre appareil. (lien)
