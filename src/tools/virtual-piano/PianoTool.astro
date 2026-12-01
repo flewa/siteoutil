@@ -1,0 +1,231 @@
+---
+import type { Locale } from '~/i18n/config';
+import Icon from '~/components/Icon.astro';
+import { SONGS } from './notes';
+import { PIANO_STRINGS } from './strings';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = PIANO_STRINGS[locale];
+---
+
+<div class="pn" data-pn data-locale={locale} data-strings={JSON.stringify(s)}>
+  <div class="pn__bar">
+    <div class="pn__octave">
+      <button class="btn" type="button" aria-label={s.octaveDown} data-pn-down><Icon name="chevron-left" /></button>
+      <p class="pn__range" data-pn-range aria-live="polite"></p>
+      <button class="btn" type="button" aria-label={s.octaveUp} data-pn-up><Icon name="chevron-right" /></button>
+    </div>
+    <button class="btn" type="button" aria-pressed="false" data-pn-sustain>{s.sustain}</button>
+    <label class="visually-hidden" for="pn-song">{s.song}</label>
+    <select class="input pn__song" id="pn-song" data-pn-song>
+      <option value="">{s['song.none']}</option>
+      {SONGS.map((song) => <option value={song}>{s[`song.${song}`]}</option>)}
+    </select>
+  </div>
+
+  <div class="pn__lesson" data-pn-lesson hidden>
+    <p class="pn__next" aria-live="polite" data-pn-next></p>
+    <p class="pn__progress" data-pn-progress></p>
+    <button class="btn btn--quiet" type="button" data-pn-restart><Icon name="rotate-ccw" />{s.restart}</button>
+  </div>
+
+  <div class="pn__keys" role="group" aria-label={s.pianoLabel} aria-describedby="pn-hint" data-pn-keys></div>
+  <p class="pn__error" role="alert" data-pn-error></p>
+
+  <div class="pn__settings">
+    <div class="field pn__field">
+      <label class="field__label" for="pn-labels">{s.labels}</label>
+      <select class="input" id="pn-labels" data-pn-labels>
+        {(['notes', 'keys', 'none'] as const).map((l) => <option value={l}>{s[`labels.${l}`]}</option>)}
+      </select>
+    </div>
+    <div class="field pn__field">
+      <label class="field__label" for="pn-volume">{s.volume}</label>
+      <input class="pn__volume" id="pn-volume" type="range" min="0" max="100" step="5" value="80" data-pn-volume />
+    </div>
+  </div>
+  <p class="field__hint" id="pn-hint">{s.hint}</p>
+</div>
+
+<script>
+  import { initPiano } from './client';
+
+  document.querySelectorAll<HTMLElement>('[data-pn]').forEach(initPiano);
+</script>
+
+<style>
+  .pn {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .pn__bar,
+  .pn__settings,
+  .pn__lesson {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .pn__octave {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .pn__octave .btn {
+    padding-inline: var(--space-2);
+  }
+
+  .pn__range {
+    min-width: 7.5rem;
+    text-align: center;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pn__bar [aria-pressed='true'] {
+    --btn-bg: var(--color-action);
+    --btn-fg: var(--color-on-action);
+    --btn-edge: var(--color-action-edge);
+  }
+
+  /* Le titre de chanson le plus long ne doit pas élargir le cadre sur un téléphone. */
+  .pn__song {
+    flex: 1 1 12rem;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    text-overflow: ellipsis;
+  }
+
+  .pn__lesson {
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-control);
+    background: color-mix(in srgb, var(--color-action) 10%, var(--color-surface));
+  }
+
+  .pn__next {
+    flex: 1 1 auto;
+    font-family: var(--font-display);
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+  }
+
+  .pn__progress {
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Clavier : blanches côte à côte, noires posées entre deux blanches. */
+  .pn__keys {
+    --white: 1;
+    position: relative;
+    display: flex;
+    height: clamp(9rem, 28svh, 13rem);
+    padding: 0;
+    border-radius: var(--radius-control);
+    background: var(--ref-ink, #111);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .pn__keys :global(.pn-key) {
+    all: unset;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 2px;
+    padding-bottom: var(--space-2);
+    font-family: var(--font-body);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .pn__keys :global(.pn-key.is-white) {
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0 1px;
+    border-radius: 0 0 6px 6px;
+    background: #fbfbf8;
+    color: #2a2d36;
+    box-shadow: inset 0 -6px 0 #d9dbe1;
+  }
+
+  .pn__keys :global(.pn-key.is-black) {
+    position: absolute;
+    top: 0;
+    left: calc(var(--at) * 100% / var(--white));
+    width: calc(100% / var(--white) * 0.68);
+    height: 60%;
+    transform: translateX(-50%);
+    z-index: 1;
+    border-radius: 0 0 5px 5px;
+    background: #23252c;
+    color: #f2f3f6;
+    box-shadow: inset 0 -5px 0 #000;
+    font-size: 0.75rem;
+  }
+
+  .pn__keys :global(.pn-key.is-down.is-white) {
+    background: #c9d4ff;
+    box-shadow: inset 0 -2px 0 #9fb0f5;
+  }
+
+  .pn__keys :global(.pn-key.is-down.is-black) {
+    background: #3a4fc4;
+    box-shadow: inset 0 -2px 0 #000;
+  }
+
+  /* Touche suivante du mode chanson : couleur et anneau (pas seulement la couleur). */
+  .pn__keys :global(.pn-key.is-next.is-white) {
+    background: #ffe7a3;
+    box-shadow: inset 0 0 0 3px #b45309, inset 0 -6px 0 #e4c46a;
+  }
+
+  .pn__keys :global(.pn-key.is-next.is-black) {
+    background: #8a5a00;
+    box-shadow: inset 0 0 0 3px #ffd36b;
+  }
+
+  .pn__keys :global(.pn-key:focus-visible) {
+    outline: 3px solid var(--color-focus-on-media, var(--color-focus));
+    outline-offset: -4px;
+    z-index: 2;
+  }
+
+  .pn__keys :global(.pn-key .letter) {
+    opacity: 0.75;
+    font-weight: 400;
+  }
+
+  .pn__error:empty {
+    display: none;
+  }
+
+  .pn__error {
+    color: var(--color-error);
+    font-weight: 600;
+  }
+
+  .pn__field {
+    flex: 1 1 10rem;
+  }
+
+  .pn__volume {
+    width: 100%;
+    min-height: 32px;
+    accent-color: var(--color-action);
+  }
+</style>

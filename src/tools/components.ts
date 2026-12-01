@@ -11,6 +11,7 @@ import ImageConverterTool from './image-converter/ImageConverterTool.astro';
 import ImageResizerTool from './image-resizer/ImageResizerTool.astro';
 import KeyboardTestTool from './keyboard-test/KeyboardTestTool.astro';
 import MicTestTool from './mic-test/MicTestTool.astro';
+import PianoTool from './virtual-piano/PianoTool.astro';
 import QrCodeTool from './qr-code/QrCodeTool.astro';
 import ReactionTimeTool from './reaction-time-test/ReactionTimeTool.astro';
 import SudokuTool from './sudoku/SudokuTool.astro';
@@ -30,6 +31,7 @@ export const TOOL_COMPONENTS: Record<string, (props: any) => any> = {
   'keyboard-test': KeyboardTestTool,
   'mic-test': MicTestTool,
   'qr-code-generator': QrCodeTool,
+  'virtual-piano': PianoTool,
   'reaction-time-test': ReactionTimeTool,
   sudoku: SudokuTool,
   'typing-test': TypingTestTool,

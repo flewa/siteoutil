@@ -172,7 +172,7 @@ export const TOOLS: Tool[] = [
   },
   // 12. Piano
   {
-    id: 'virtual-piano', category: 'games', icon: 'piano', schemaType: 'WebApplication', status: 'planned',
+    id: 'virtual-piano', category: 'games', icon: 'piano', schemaType: 'WebApplication', status: 'live',
     slug: { en: 'virtual-piano', fr: 'piano-virtuel' },
     name: { en: 'Virtual piano', fr: 'Piano virtuel' },
     summary: { en: 'Play with your mouse, touch screen or computer keyboard.', fr: 'Jouez à la souris, au doigt ou avec le clavier de l’ordinateur.' },
