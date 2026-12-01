@@ -16,6 +16,7 @@ import SudokuTool from './sudoku/SudokuTool.astro';
 import TypingTestTool from './typing-test/TypingTestTool.astro';
 import WebcamTestTool from './webcam-test/WebcamTestTool.astro';
 import WheelSpinnerTool from './wheel-spinner/WheelSpinnerTool.astro';
+import WordSearchTool from './word-search/WordSearchTool.astro';
 
 export const TOOL_COMPONENTS: Record<string, (props: any) => any> = {
   'cps-test': CpsTestTool,
@@ -31,4 +32,5 @@ export const TOOL_COMPONENTS: Record<string, (props: any) => any> = {
   'typing-test': TypingTestTool,
   'webcam-test': WebcamTestTool,
   'wheel-spinner': WheelSpinnerTool,
+  'word-search': WordSearchTool,
 };

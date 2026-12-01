@@ -1,0 +1,339 @@
+---
+import type { Locale } from '~/i18n/config';
+import Icon from '~/components/Icon.astro';
+import { LEVELS } from './logic';
+import { WORD_SEARCH_STRINGS } from './strings';
+import { THEMES, WORDS } from './words';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = WORD_SEARCH_STRINGS[locale];
+---
+
+<div class="ws" data-ws data-locale={locale} data-strings={JSON.stringify(s)} data-words={JSON.stringify(WORDS[locale])}>
+  <div class="ws__bar">
+    <label class="visually-hidden" for="ws-theme">{s.theme}</label>
+    <select class="input" id="ws-theme" data-ws-theme>
+      {THEMES.map((t) => <option value={t}>{s[`theme.${t}`]}</option>)}
+    </select>
+    <label class="visually-hidden" for="ws-level">{s.level}</label>
+    <select class="input" id="ws-level" data-ws-level>
+      {LEVELS.map((l) => <option value={l} selected={l === 'medium'}>{s[`level.${l}`]}</option>)}
+    </select>
+  </div>
+
+  <div class="ws__play">
+    <div class="ws__grid" role="grid" aria-label={s.gridLabel} aria-describedby="ws-hint" aria-busy="true" data-ws-grid></div>
+
+    <div class="ws__side">
+      <div class="ws__status">
+        <p data-ws-progress></p>
+        <p class="ws__timer"><span class="visually-hidden">{s.timer} </span><span data-ws-timer>0:00</span></p>
+      </div>
+      <h2 class="visually-hidden" id="ws-words-title">{s.wordsLabel}</h2>
+      <ul class="ws__words" aria-labelledby="ws-words-title" data-ws-words></ul>
+      <p class="ws__message" role="status" data-ws-message></p>
+      <div class="ws__actions">
+        <button class="btn btn--primary" type="button" data-ws-new><Icon name="refresh-cw" />{s.newGrid}</button>
+        <button class="btn" type="button" data-ws-print><Icon name="printer" />{s.print}</button>
+      </div>
+      <div class="ws__print-options">
+        <label class="ws__check"><input type="checkbox" data-ws-answers /><span>{s.printAnswers}</span></label>
+        <label class="ws__check"><input type="checkbox" data-ws-large /><span>{s.printLarge}</span></label>
+      </div>
+    </div>
+  </div>
+  <p class="field__hint" id="ws-hint">{s.hint}</p>
+</div>
+
+<script>
+  import { initWordSearch } from './client';
+
+  document.querySelectorAll<HTMLElement>('[data-ws]').forEach(initWordSearch);
+</script>
+
+<style>
+  .ws {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .ws__bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .ws__bar select {
+    flex: 1 1 10rem;
+    width: auto;
+  }
+
+  .ws__play {
+    display: grid;
+    gap: var(--space-4);
+    align-items: start;
+  }
+
+  @media (min-width: 48rem) {
+    .ws__play {
+      grid-template-columns: auto minmax(13rem, 1fr);
+    }
+  }
+
+  /* Cases d'au moins 24 px même en 13 × 13 sur un écran de 320 px ; sur ordinateur, la grille tient sous le titre. */
+  .ws__grid {
+    --size: 12;
+    container-type: inline-size;
+    display: grid;
+    width: min(100%, 36rem, 58svh);
+    aspect-ratio: 1;
+    border: 2px solid var(--color-text);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+
+  @media (min-width: 48rem) {
+    .ws__grid {
+      width: min(36rem, 58svh, 60vw);
+    }
+  }
+
+  /* Très petits écrans : la grille déborde du cadre jusqu'à 2 px du bord, pour garder des cases de 24 px (WCAG 2.5.8). */
+  @media (max-width: 23.99rem) {
+    .ws__grid {
+      width: calc(100vw - 4px);
+      margin-inline: calc((100% - 100vw + 4px) / 2);
+      border-width: 1px;
+    }
+  }
+
+  .ws__grid :global([role='row']) {
+    display: grid;
+    grid-template-columns: repeat(var(--size), 1fr);
+  }
+
+  .ws__grid :global([role='gridcell']) {
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-size: calc(58cqi / var(--size));
+    font-weight: 600;
+    line-height: 1;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .ws__grid :global([role='gridcell']:focus-visible) {
+    outline: 3px solid var(--color-focus);
+    outline-offset: -3px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Mots trouvés : 6 teintes légères (texte ≥ 4,5:1), le mot est aussi barré et coché dans la liste. */
+  .ws__grid :global(.is-found) {
+    background: color-mix(in srgb, var(--hue) 26%, var(--color-surface));
+  }
+
+  .ws__grid :global([data-hue='0']) { --hue: var(--cat-hardware); }
+  .ws__grid :global([data-hue='1']) { --hue: var(--cat-gaming); }
+  .ws__grid :global([data-hue='2']) { --hue: var(--cat-generators); }
+  .ws__grid :global([data-hue='3']) { --hue: var(--cat-text); }
+  .ws__grid :global([data-hue='4']) { --hue: var(--cat-images); }
+  .ws__grid :global([data-hue='5']) { --hue: var(--cat-games); }
+
+  /* Sélection en cours : fond d'action et lettres en gras ; la première lettre choisie au toucher a un anneau. */
+  .ws__grid :global(.is-selecting) {
+    background: color-mix(in srgb, var(--color-action) 22%, var(--color-surface));
+    font-weight: 800;
+  }
+
+  .ws__grid :global([aria-selected='true']) {
+    box-shadow: inset 0 0 0 3px var(--color-action);
+  }
+
+  .ws__grid :global(.is-wrong) {
+    background: color-mix(in srgb, var(--color-error) 18%, var(--color-surface));
+  }
+
+  .ws__side {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+
+  .ws__status {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ws__timer {
+    font-family: var(--font-display);
+  }
+
+  .ws__words {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ws__words :global(li) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 1.75rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .ws__words :global(li::before) {
+    content: '';
+    flex: none;
+    width: 0.65rem;
+    height: 0.65rem;
+    border: 2px solid var(--color-border-strong);
+    border-radius: 3px;
+  }
+
+  .ws__words :global(li.is-found) {
+    color: var(--color-text-muted);
+    text-decoration: line-through;
+    font-weight: 400;
+  }
+
+  .ws__words :global(li.is-found::before) {
+    border-color: var(--color-success);
+    background: var(--color-success);
+  }
+
+  .ws__message:empty {
+    display: none;
+  }
+
+  .ws__message {
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-control);
+    background: color-mix(in srgb, var(--color-success) 14%, var(--color-surface));
+    font-weight: 600;
+  }
+
+  .ws__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .ws__print-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
+  }
+
+  .ws__check {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  .ws__check input {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+</style>
+
+<style is:global>
+  /* Impression : seule la feuille préparée par le script (#ws-print) sort sur papier. */
+  #ws-print {
+    display: none;
+  }
+
+  @media print {
+    body:has(#ws-print) > :not(#ws-print) {
+      display: none !important;
+    }
+
+    #ws-print {
+      display: block;
+      color: #000;
+      font-family: system-ui, sans-serif;
+    }
+
+    #ws-print h1 {
+      margin: 0 0 6mm;
+      font-size: 18pt;
+    }
+
+    #ws-print .ws-page + .ws-page {
+      break-before: page;
+    }
+
+    #ws-print table {
+      border-collapse: collapse;
+      margin: 0 auto 6mm;
+      border: 1.5pt solid #000;
+    }
+
+    #ws-print td {
+      width: 11mm;
+      height: 11mm;
+      padding: 0;
+      text-align: center;
+      vertical-align: middle;
+      font-size: 15pt;
+      font-weight: 600;
+      color: #000;
+    }
+
+    #ws-print.is-large td {
+      width: 13.5mm;
+      height: 13.5mm;
+      font-size: 21pt;
+    }
+
+    #ws-print td.is-answer {
+      font-weight: 900;
+      outline: 1.5pt solid #000;
+      outline-offset: -1.5mm;
+      border-radius: 50%;
+    }
+
+    #ws-print td.is-other {
+      color: #999;
+      font-weight: 400;
+    }
+
+    #ws-print ul {
+      columns: 3;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 13pt;
+      line-height: 1.7;
+    }
+
+    #ws-print.is-large ul {
+      columns: 2;
+      font-size: 18pt;
+    }
+
+    #ws-print li::before {
+      content: '☐ ';
+    }
+  }
+</style>

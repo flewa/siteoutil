@@ -72,6 +72,10 @@ for (const { file, html } of pages) {
 
   if (!/<script type="application\/ld\+json">/.test(html)) err('JSON-LD manquant');
 
+  // Caractère de contrôle invisible (ex. un « : » remplacé par erreur) : il s'afficherait comme un carré.
+  const ctrl = html.match(/.{0,20}[\x00-\x08\x0b\x0c\x0e-\x1f].{0,20}/);
+  if (ctrl) err(`caractère de contrôle dans le texte : « ${ctrl[0]} »`);
+
   // Pages d'outil : 3 liens vers des outils proches en ligne (un outil prévu est remplacé jusqu'à sa sortie).
   if (html.includes('id="tool"')) {
     const related = html.match(/aria-labelledby="related-title"[\s\S]*?<\/section>/)?.[0] ?? '';

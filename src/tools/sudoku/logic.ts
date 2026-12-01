@@ -2,6 +2,9 @@
  * Moteur de sudoku : grilles de 81 cases (0 = vide), lues ligne par ligne.
  * Résolution par masques de bits, génération reproductible à partir d'une graine (grille du jour identique pour tous).
  */
+
+export { seeded, hashSeed } from '~/lib/random';
+export { formatTime } from '~/lib/format-time';
 export type Grid = number[];
 
 export const LEVELS = ['easy', 'medium', 'hard', 'expert'] as const;
@@ -45,28 +48,6 @@ const popcount = (m: number) => {
   }
   return n;
 };
-
-/** Générateur pseudo-aléatoire reproductible (mulberry32). */
-export function seeded(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/** Graine d'une chaîne (FNV-1a). */
-export function hashSeed(text: string): number {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
-  }
-  return h >>> 0;
-}
 
 /** Date locale « AAAA-MM-JJ » : chacun a la grille de son jour, la même pour tout le monde ce jour-là. */
 export function localDay(d: Date): string {
@@ -271,11 +252,3 @@ export function decode(text: unknown): Grid | null {
   return typeof text === 'string' && /^[0-9]{81}$/.test(text) ? [...text].map(Number) : null;
 }
 
-/** « 7:05 », « 1:02:03 ». */
-export function formatTime(ms: number): string {
-  const s = Math.floor(ms / 1000);
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const sec = String(s % 60).padStart(2, '0');
-  return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
-}
