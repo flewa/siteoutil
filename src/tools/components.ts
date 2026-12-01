@@ -11,6 +11,7 @@ import GamepadTestTool from './gamepad-test/GamepadTestTool.astro';
 import ImageConverterTool from './image-converter/ImageConverterTool.astro';
 import ImageResizerTool from './image-resizer/ImageResizerTool.astro';
 import KeyboardTestTool from './keyboard-test/KeyboardTestTool.astro';
+import MahjongTool from './mahjong-solitaire/MahjongTool.astro';
 import MicTestTool from './mic-test/MicTestTool.astro';
 import PianoTool from './virtual-piano/PianoTool.astro';
 import QrCodeTool from './qr-code/QrCodeTool.astro';
@@ -31,6 +32,7 @@ export const TOOL_COMPONENTS: Record<string, (props: any) => any> = {
   'image-converter': ImageConverterTool,
   'image-resizer': ImageResizerTool,
   'keyboard-test': KeyboardTestTool,
+  'mahjong-solitaire': MahjongTool,
   'mic-test': MicTestTool,
   'qr-code-generator': QrCodeTool,
   'virtual-piano': PianoTool,

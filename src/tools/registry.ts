@@ -188,7 +188,7 @@ export const TOOLS: Tool[] = [
   },
   // 14. Mahjong
   {
-    id: 'mahjong-solitaire', category: 'games', icon: 'layers', schemaType: 'VideoGame', status: 'planned',
+    id: 'mahjong-solitaire', category: 'games', icon: 'layers', schemaType: 'VideoGame', status: 'live',
     slug: { en: 'mahjong-solitaire', fr: 'mahjong-solitaire' },
     name: { en: 'Mahjong solitaire', fr: 'Mahjong solitaire' },
     summary: { en: 'Match free pairs of tiles to clear the board.', fr: 'Associez les paires de tuiles libres pour vider le plateau.' },
