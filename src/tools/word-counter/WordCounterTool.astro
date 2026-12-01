@@ -1,0 +1,203 @@
+---
+import type { Locale } from '~/i18n/config';
+import Icon from '~/components/Icon.astro';
+import { LIMITS } from './limits';
+import { COUNTER_STRINGS } from './strings';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = COUNTER_STRINGS[locale];
+const nf = new Intl.NumberFormat(locale);
+const STATS = ['words', 'characters', 'charactersNoSpaces', 'sentences', 'paragraphs', 'reading', 'speaking'] as const;
+---
+
+<div class="wc" data-wc data-locale={locale} data-strings={JSON.stringify(s)}>
+  <div class="wc__main">
+    <div class="field">
+      <label class="field__label" for="wc-text">{s.textLabel}</label>
+      <textarea class="input wc__text" id="wc-text" rows="7" spellcheck="true" aria-describedby="wc-text-hint" data-wc-text></textarea>
+      <div class="wc__under">
+        <p class="field__hint" id="wc-text-hint">{s.textHint}</p>
+        <button class="btn btn--quiet" type="button" data-wc-clear><Icon name="eraser" />{s.clear}</button>
+      </div>
+      <div class="wc__notice" data-wc-notice hidden>
+        <p>{s.cleared}</p>
+        <button class="btn btn--quiet" type="button" data-wc-undo><Icon name="undo-2" />{s.undo}</button>
+      </div>
+    </div>
+
+    <h2 class="visually-hidden">{s.statsLabel}</h2>
+    <dl class="wc__stats">
+      {STATS.map((k) => (
+        <div class:list={['wc__stat', { 'is-main': k === 'words' || k === 'characters' }]}>
+          <dt>{s[k]}</dt>
+          <dd data-wc-stat={k}>0</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+
+  <section class="wc__limits" aria-labelledby="wc-limits-title">
+    <h2 class="wc__limits-title" id="wc-limits-title">{s.limitsTitle}</h2>
+    <ul>
+      {LIMITS.map((l) => (
+        <li class="wc__limit" data-wc-limit={l.id}>
+          <span class="wc__limit-name"><span class="wc__network">{l.network}</span> {s[`limit.${l.id}` as keyof typeof s]}</span>
+          <span class="wc__limit-usage" data-wc-usage>{s.usage.replace('{used}', '0').replace('{max}', `${l.approx ? '≈ ' : ''}${nf.format(l.max)}`)}</span>
+          <span class="wc__limit-status" data-wc-status></span>
+          <span class="wc__bar" aria-hidden="true"><span data-wc-bar></span></span>
+        </li>
+      ))}
+    </ul>
+  </section>
+</div>
+
+<script>
+  import { initWordCounter } from './client';
+
+  document.querySelectorAll<HTMLElement>('[data-wc]').forEach(initWordCounter);
+</script>
+
+<style>
+  .wc {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  @media (min-width: 56rem) {
+    .wc {
+      grid-template-columns: minmax(0, 1.4fr) minmax(16rem, 1fr);
+      align-items: start;
+    }
+  }
+
+  .wc__main {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .wc__text {
+    min-height: 9rem;
+    resize: vertical;
+    line-height: 1.5;
+  }
+
+  .wc__under,
+  .wc__notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-3);
+  }
+
+  .wc__notice {
+    padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+    border-radius: var(--radius-control);
+    background: var(--color-surface-sunken);
+  }
+
+  .wc__stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .wc__stat {
+    display: grid;
+    gap: 2px;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    background: var(--color-surface-sunken);
+  }
+
+  .wc__stat dt {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .wc__stat dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wc__stat.is-main dd {
+    font-size: var(--font-size-xl);
+  }
+
+  .wc__limits {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .wc__limits-title {
+    margin: 0;
+    font-size: var(--font-size-md);
+  }
+
+  .wc__limits ul {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .wc__limit {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px var(--space-3);
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--color-border);
+    font-size: var(--font-size-sm);
+  }
+
+  .wc__network {
+    font-weight: 700;
+  }
+
+  .wc__limit-usage {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .wc__limit-status {
+    grid-column: 1 / -1;
+    color: var(--color-text-muted);
+  }
+
+  .wc__limit-status:empty {
+    display: none;
+  }
+
+  .wc__limit.is-over .wc__limit-status {
+    color: var(--color-error);
+    font-weight: 700;
+  }
+
+  .wc__bar {
+    grid-column: 1 / -1;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--color-surface-sunken);
+    overflow: hidden;
+  }
+
+  .wc__bar span {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: var(--color-action);
+  }
+
+  .wc__limit.is-over .wc__bar span {
+    background: var(--color-error);
+  }
+</style>

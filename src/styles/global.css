@@ -152,6 +152,20 @@ textarea {
   text-align: left;
 }
 
+/* Petits écrans : tableaux plus serrés, mots longs coupés, pour ne jamais élargir la page. */
+@media (max-width: 30rem) {
+  .prose table {
+    font-size: var(--font-size-sm);
+  }
+
+  .prose th,
+  .prose td {
+    padding-right: var(--space-2);
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+}
+
 .prose th {
   font-weight: 600;
 }

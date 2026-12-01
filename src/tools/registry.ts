@@ -156,7 +156,7 @@ export const TOOLS: Tool[] = [
   },
   // 10. Compteur de mots
   {
-    id: 'word-counter', category: 'text', icon: 'text', schemaType: 'WebApplication', status: 'planned',
+    id: 'word-counter', category: 'text', icon: 'text', schemaType: 'WebApplication', status: 'live',
     slug: { en: 'word-counter', fr: 'compteur-de-mots' },
     name: { en: 'Word and character counter', fr: 'Compteur de mots et de caractères' },
     summary: { en: 'Count words and characters against each network’s limit.', fr: 'Comptez mots et caractères face aux limites de chaque réseau.' },
