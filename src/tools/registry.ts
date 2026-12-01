@@ -180,7 +180,7 @@ export const TOOLS: Tool[] = [
   },
   // 13. 2048
   {
-    id: 'game-2048', category: 'games', icon: 'layout-grid', schemaType: 'VideoGame', status: 'planned',
+    id: 'game-2048', category: 'games', icon: 'layout-grid', schemaType: 'VideoGame', status: 'live',
     slug: { en: '2048', fr: '2048' },
     name: { en: '2048', fr: '2048' },
     summary: { en: 'Slide and merge tiles to reach 2048.', fr: 'Faites glisser et fusionnez les tuiles jusqu’à 2048.' },

@@ -1,0 +1,261 @@
+---
+import type { Locale } from '~/i18n/config';
+import Icon from '~/components/Icon.astro';
+import { SIZES } from './logic';
+import { STRINGS_2048 } from './strings';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = STRINGS_2048[locale];
+const DIRS = [
+  ['up', 'arrow-up'],
+  ['left', 'arrow-left'],
+  ['down', 'arrow-down'],
+  ['right', 'arrow-right'],
+] as const;
+---
+
+<div class="g48" data-g48 data-locale={locale} data-strings={JSON.stringify(s)}>
+  <div class="g48__bar">
+    <div class="g48__scores">
+      <p class="g48__score"><span>{s.score}</span><strong data-g48-score>0</strong></p>
+      <p class="g48__score"><span>{s.best}</span><strong data-g48-best>0</strong></p>
+    </div>
+    <div class="g48__actions">
+      <button class="btn" type="button" aria-label={s.undo} data-g48-undo disabled><Icon name="undo-2" /><span class="g48__label" aria-hidden="true">{s.undo}</span></button>
+      <button class="btn btn--primary" type="button" aria-label={s.newGame} data-g48-new><Icon name="refresh-cw" /><span class="g48__label" aria-hidden="true">{s.newGame}</span></button>
+    </div>
+  </div>
+
+  <div class="g48__board" role="group" aria-label={s.boardLabel} aria-describedby="g48-hint" data-g48-board>
+    <div class="g48__cells" aria-hidden="true" data-g48-cells></div>
+    <div class="g48__tiles" aria-hidden="true" data-g48-tiles></div>
+    <table class="visually-hidden" data-g48-table>
+      <caption>{s.tableCaption}</caption>
+      <tbody></tbody>
+    </table>
+    <div class="g48__overlay" data-g48-overlay hidden>
+      <p class="g48__overlay-text" data-g48-overlay-text></p>
+      <button class="btn btn--primary" type="button" data-g48-overlay-btn></button>
+    </div>
+  </div>
+
+  <div class="g48__pad" role="group" aria-label={s.movesLabel}>
+    {DIRS.map(([dir, icon]) => (
+      <button class:list={['btn', `g48__dir g48__dir--${dir}`]} type="button" aria-label={s[`dir.${dir}`]} data-g48-dir={dir}><Icon name={icon} /></button>
+    ))}
+  </div>
+  <div class="field g48__size">
+    <label class="field__label" for="g48-size">{s.size}</label>
+    <select class="input" id="g48-size" data-g48-size>
+      {SIZES.map((n) => <option value={n} selected={n === 4}>{s[`size.${n}`]}</option>)}
+    </select>
+  </div>
+  <p class="field__hint" id="g48-hint">{s.hint}</p>
+</div>
+
+<script>
+  import { init2048 } from './client';
+
+  document.querySelectorAll<HTMLElement>('[data-g48]').forEach(init2048);
+</script>
+
+<style>
+  .g48 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: var(--space-3);
+  }
+
+  .g48 > * {
+    width: min(100%, 30rem);
+  }
+
+  .g48__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .g48__scores {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .g48__score {
+    display: grid;
+    min-width: 4.5rem;
+    padding: 2px var(--space-3);
+    border-radius: var(--radius-control);
+    background: var(--color-surface-sunken);
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  .g48__score span {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .g48__score strong {
+    font-family: var(--font-display);
+    font-size: var(--font-size-lg);
+    font-variant-numeric: tabular-nums;
+  }
+
+
+  .g48__actions {
+    display: flex;
+    gap: var(--space-2);
+    margin-left: auto;
+  }
+
+  /* Plateau carré, qui tient dans l'écran avec les boutons. */
+  .g48__board {
+    --size: 4;
+    --gap: 3%;
+    --tile: calc((100% - (var(--size) + 1) * var(--gap)) / var(--size));
+    position: relative;
+    width: min(100%, 30rem, 52svh) !important;
+    aspect-ratio: 1;
+    border-radius: 10px;
+    background: #a99c8f;
+    container-type: inline-size;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .g48__board:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
+  .g48__cells,
+  .g48__tiles {
+    position: absolute;
+    inset: 0;
+  }
+
+  .g48__cells :global(span),
+  .g48__tiles :global(.tile) {
+    position: absolute;
+    left: calc(var(--gap) + var(--c) * (var(--tile) + var(--gap)));
+    top: calc(var(--gap) + var(--r) * (var(--tile) + var(--gap)));
+    width: var(--tile);
+    height: var(--tile);
+    border-radius: 6px;
+  }
+
+  .g48__cells :global(span) {
+    background: #c9bdb1;
+  }
+
+  .g48__tiles :global(.tile) {
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: calc(44cqi / var(--size));
+    line-height: 1;
+    transition:
+      left 100ms ease-in-out,
+      top 100ms ease-in-out;
+  }
+
+  .g48__tiles :global(.tile[data-digits='3']) { font-size: calc(36cqi / var(--size)); }
+  .g48__tiles :global(.tile[data-digits='4']) { font-size: calc(28cqi / var(--size)); }
+  .g48__tiles :global(.tile[data-digits='5']) { font-size: calc(22cqi / var(--size)); }
+
+  .g48__tiles :global(.tile.is-new) {
+    animation: g48-appear 160ms ease-out 90ms backwards;
+  }
+
+  .g48__tiles :global(.tile.is-merged) {
+    z-index: 1;
+    animation: g48-pop 180ms ease-out 90ms backwards;
+  }
+
+  @keyframes g48-appear {
+    from { transform: scale(0); }
+  }
+
+  @keyframes g48-pop {
+    0% { transform: scale(0.6); }
+    60% { transform: scale(1.12); }
+    100% { transform: scale(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .g48__tiles :global(.tile) {
+      transition: none;
+      animation: none !important;
+    }
+  }
+
+  /* Couleurs des tuiles : texte à au moins 4,5:1 sur chaque fond, dans les deux thèmes (le plateau garde ses couleurs). */
+  .g48__tiles :global([data-v='2']) { background: #eee4da; color: #3c3a32; }
+  .g48__tiles :global([data-v='4']) { background: #ecdcbf; color: #3c3a32; }
+  .g48__tiles :global([data-v='8']) { background: #f3b27a; color: #3c3a32; }
+  .g48__tiles :global([data-v='16']) { background: #f69664; color: #2b1d16; }
+  .g48__tiles :global([data-v='32']) { background: #f77c5f; color: #1f130d; }
+  .g48__tiles :global([data-v='64']) { background: #f75f3b; color: #1a0e08; }
+  .g48__tiles :global([data-v='128']) { background: #8a6d1d; color: #fff; }
+  .g48__tiles :global([data-v='256']) { background: #7a5c12; color: #fff; }
+  .g48__tiles :global([data-v='512']) { background: #6b4f0c; color: #fff; }
+  .g48__tiles :global([data-v='1024']) { background: #5c420a; color: #fff; }
+  .g48__tiles :global([data-v='2048']) { background: #4d3708; color: #ffe27a; }
+  .g48__tiles :global(.tile.is-huge) { background: #2d2a26; color: #fff; }
+
+  .g48__overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-radius: 10px;
+    background: rgb(255 255 255 / 0.82);
+    color: #1d1b17;
+    text-align: center;
+  }
+
+  .g48__overlay-text {
+    font-family: var(--font-display);
+    font-size: var(--font-size-xl);
+    font-weight: 800;
+  }
+
+  .g48__pad {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-2);
+  }
+
+  .g48__dir {
+    min-height: 44px;
+  }
+
+  /* Téléphone : plateau, flèches et scores dans le premier écran. */
+  @media (max-width: 30rem) {
+    .g48 {
+      gap: var(--space-2);
+    }
+
+    /* Boutons en icônes : la barre tient sur une ligne au-dessus du plateau. */
+    .g48__actions .btn {
+      padding-inline: var(--space-3);
+    }
+
+    .g48__label {
+      display: none;
+    }
+  }
+</style>

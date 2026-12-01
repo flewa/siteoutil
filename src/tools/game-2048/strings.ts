@@ -1,0 +1,63 @@
+import type { Locale } from '~/i18n/config';
+
+const en = {
+  size: 'Board size',
+  'size.4': '4 × 4 (classic)',
+  'size.5': '5 × 5',
+  'size.6': '6 × 6',
+  score: 'Score',
+  best: 'Best',
+  newGame: 'New game',
+  undo: 'Undo',
+  boardLabel: 'Game board',
+  tableCaption: 'Tiles, row by row',
+  row: 'Row {n}',
+  empty: 'empty',
+  hint: 'Swipe, use the arrow keys (or W A S D) or the arrow buttons to move every tile. Two equal tiles that meet merge into one.',
+  movesLabel: 'Moves',
+  'dir.up': 'Up',
+  'dir.down': 'Down',
+  'dir.left': 'Left',
+  'dir.right': 'Right',
+  moveGain: '{dir}: plus {gained}. Score {score}.',
+  moveNoGain: '{dir}. Score {score}.',
+  noMove: 'Nothing can move that way.',
+  won: 'You made 2048!',
+  keepPlaying: 'Keep playing',
+  over: 'No more moves. Score: {score}.',
+  tryAgain: 'Try again',
+  newBest: 'New best score!',
+};
+
+export type Key2048 = keyof typeof en;
+
+const fr: Record<Key2048, string> = {
+  size: 'Taille du plateau',
+  'size.4': '4 × 4 (classique)',
+  'size.5': '5 × 5',
+  'size.6': '6 × 6',
+  score: 'Score',
+  best: 'Record',
+  newGame: 'Nouvelle partie',
+  undo: 'Annuler',
+  boardLabel: 'Plateau de jeu',
+  tableCaption: 'Tuiles, ligne par ligne',
+  row: 'Ligne {n}',
+  empty: 'vide',
+  hint: 'Glissez le doigt, utilisez les flèches (ou Z Q S D) ou les boutons fléchés pour déplacer toutes les tuiles. Deux tuiles égales qui se touchent fusionnent.',
+  movesLabel: 'Déplacements',
+  'dir.up': 'Haut',
+  'dir.down': 'Bas',
+  'dir.left': 'Gauche',
+  'dir.right': 'Droite',
+  moveGain: '{dir} : plus {gained}. Score {score}.',
+  moveNoGain: '{dir}. Score {score}.',
+  noMove: 'Rien ne peut bouger dans ce sens.',
+  won: 'Vous avez fait 2048 !',
+  keepPlaying: 'Continuer',
+  over: 'Plus aucun coup possible. Score : {score}.',
+  tryAgain: 'Rejouer',
+  newBest: 'Nouveau record !',
+};
+
+export const STRINGS_2048: Record<Locale, Record<Key2048, string>> = { en, fr };
