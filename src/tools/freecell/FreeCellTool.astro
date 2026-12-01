@@ -1,0 +1,110 @@
+---
+import type { Locale } from '~/i18n/config';
+import CardTable from '~/components/CardTable.astro';
+import Icon from '~/components/Icon.astro';
+import { TABLE_TEXT } from '~/lib/cards/strings';
+import { MAX_DEAL } from './logic';
+import { FREECELL_STRINGS } from './strings';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = FREECELL_STRINGS[locale];
+---
+
+<div class="fc" data-fc data-locale={locale} data-strings={JSON.stringify(s)} data-table-text={JSON.stringify(TABLE_TEXT[locale])}>
+  <div class="fc__bar">
+    <p class="fc__title" data-fc-title></p>
+    <p class="fc__stat" data-fc-moves></p>
+    <p class="fc__stat"><span class="visually-hidden">{s.timer} </span><span data-fc-timer>0:00</span></p>
+    <div class="fc__actions">
+      <button class="btn" type="button" data-fc-undo><Icon name="undo-2" />{s.undo}</button>
+      <button class="btn btn--primary" type="button" data-fc-new><Icon name="refresh-cw" />{s.newGame}</button>
+    </div>
+  </div>
+
+  <CardTable label={s.tableLabel} describedBy="fc-help" />
+  <p class="fc__message" role="status" data-fc-message></p>
+
+  <form class="fc__deal" novalidate data-fc-deal>
+    <div class="field">
+      <label class="field__label" for="fc-deal">{s.dealLabel}</label>
+      <input class="input" id="fc-deal" type="number" inputmode="numeric" min="1" max={MAX_DEAL} step="1" aria-describedby="fc-deal-hint fc-deal-error" data-fc-deal-input />
+    </div>
+    <button class="btn" type="submit">{s.play}</button>
+    <button class="btn btn--quiet" type="button" data-fc-restart><Icon name="rotate-ccw" />{s.restart}</button>
+    <p class="field__hint fc__deal-hint" id="fc-deal-hint">{s.dealHint}</p>
+    <p class="field__error fc__deal-hint" id="fc-deal-error" data-fc-deal-error></p>
+  </form>
+  <p class="field__hint" id="fc-help">{s.help}</p>
+</div>
+
+<script>
+  import { initFreeCell } from './client';
+
+  document.querySelectorAll<HTMLElement>('[data-fc]').forEach(initFreeCell);
+</script>
+
+<style>
+  .fc {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .fc__bar,
+  .fc__deal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .fc__title {
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+
+  .fc__stat {
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+  }
+
+  .fc__actions {
+    display: flex;
+    gap: var(--space-2);
+    margin-left: auto;
+  }
+
+  .fc__deal {
+    align-items: end;
+  }
+
+  .fc__deal .field {
+    flex: 0 1 11rem;
+  }
+
+  .fc__deal-hint {
+    flex: 1 0 100%;
+  }
+
+  .fc__deal .field__error:empty,
+  .fc__message:empty {
+    display: none;
+  }
+
+  .fc__message {
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-control);
+    background: color-mix(in srgb, var(--color-success) 14%, var(--color-surface));
+    font-weight: 600;
+  }
+
+  @media (max-width: 30rem) {
+    .fc__actions .btn {
+      padding-inline: var(--space-3);
+    }
+  }
+</style>

@@ -203,7 +203,7 @@ export const TOOLS: Tool[] = [
     related: ['freecell', 'mahjong-solitaire', 'game-2048'],
   },
   {
-    id: 'freecell', category: 'games', icon: 'spade', schemaType: 'VideoGame', status: 'planned',
+    id: 'freecell', category: 'games', icon: 'spade', schemaType: 'VideoGame', status: 'live',
     slug: { en: 'freecell', fr: 'freecell' },
     name: { en: 'FreeCell', fr: 'FreeCell' },
     summary: { en: 'Almost every deal can be won. Use the four free cells well.', fr: 'Presque toutes les donnes se gagnent : utilisez bien les 4 cases libres.' },

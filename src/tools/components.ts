@@ -6,6 +6,7 @@
 import CpsTestTool from './cps-test/CpsTestTool.astro';
 import DeadPixelTool from './dead-pixel-test/DeadPixelTool.astro';
 import FancyTextTool from './fancy-text-generator/FancyTextTool.astro';
+import FreeCellTool from './freecell/FreeCellTool.astro';
 import Game2048Tool from './game-2048/Game2048Tool.astro';
 import GamepadTestTool from './gamepad-test/GamepadTestTool.astro';
 import ImageConverterTool from './image-converter/ImageConverterTool.astro';
@@ -27,6 +28,7 @@ export const TOOL_COMPONENTS: Record<string, (props: any) => any> = {
   'cps-test': CpsTestTool,
   'dead-pixel-test': DeadPixelTool,
   'fancy-text-generator': FancyTextTool,
+  freecell: FreeCellTool,
   'game-2048': Game2048Tool,
   'gamepad-test': GamepadTestTool,
   'image-converter': ImageConverterTool,
