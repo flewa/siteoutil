@@ -1,0 +1,111 @@
+---
+import type { Locale } from '~/i18n/config';
+import Icon from '~/components/Icon.astro';
+import { STYLES, stylize } from './logic';
+import { FANCY_STRINGS } from './strings';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = FANCY_STRINGS[locale];
+const fill = (text: string, vars: Record<string, string>) => text.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? '');
+---
+
+<div class="ft" data-ft data-locale={locale} data-strings={JSON.stringify(s)}>
+  <div class="field">
+    <label class="field__label" for="ft-text">{s.textLabel}</label>
+    <textarea class="input ft__text" id="ft-text" rows="2" spellcheck="true" aria-describedby="ft-note" data-ft-text></textarea>
+    <p class="field__hint" id="ft-note">{s.srNote}</p>
+  </div>
+
+  <h2 class="visually-hidden">{s.stylesLabel}</h2>
+  <ul class="ft__list" data-ft-list>
+    {STYLES.map((style) => (
+      <li class="ft__row" data-style={style}>
+        <div class="ft__body">
+          <p class="ft__name">{s[`style.${style}`]}</p>
+          <p class="ft__out is-sample" data-ft-out>{stylize(s.sample, style)}</p>
+          <p class="field__hint" data-ft-partial hidden>{s.partial}</p>
+        </div>
+        <button class="btn" type="button" aria-label={fill(s.copyStyle, { style: s[`style.${style}`] })} data-ft-copy>
+          <Icon name="copy" /><span data-ft-copy-label>{s.copy}</span>
+        </button>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<script>
+  import { initFancyText } from './client';
+
+  document.querySelectorAll<HTMLElement>('[data-ft]').forEach(initFancyText);
+</script>
+
+<style>
+  .ft {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .ft__text {
+    min-height: 3.5rem;
+    font-size: var(--font-size-lg);
+  }
+
+  .ft__list {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ft__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+  }
+
+  .ft__body {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .ft__name {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .ft__name::first-letter {
+    text-transform: uppercase;
+  }
+
+  .ft__out {
+    font-size: var(--font-size-lg);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  /* Texte d'exemple tant que la zone est vide. */
+  .ft__out.is-sample {
+    color: var(--color-text-muted);
+  }
+
+  .ft__row.is-copied .btn {
+    --btn-bg: color-mix(in srgb, var(--color-success) 16%, var(--color-surface));
+  }
+
+  @media (max-width: 30rem) {
+    .ft__row .btn {
+      padding-inline: var(--space-3);
+    }
+  }
+</style>

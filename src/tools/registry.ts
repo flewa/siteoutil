@@ -164,7 +164,7 @@ export const TOOLS: Tool[] = [
   },
   // 11. Polices stylées
   {
-    id: 'fancy-text-generator', category: 'generators', icon: 'sparkles', schemaType: 'WebApplication', status: 'planned',
+    id: 'fancy-text-generator', category: 'generators', icon: 'sparkles', schemaType: 'WebApplication', status: 'live',
     slug: { en: 'fancy-text-generator', fr: 'generateur-police-stylee' },
     name: { en: 'Fancy text generator', fr: 'Générateur de police stylée' },
     summary: { en: 'Copy-and-paste text styles for your bio and posts.', fr: 'Des styles de texte à copier-coller dans votre bio et vos posts.' },
